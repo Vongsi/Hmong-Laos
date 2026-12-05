@@ -130,6 +130,9 @@ return [
         'volunteer' => 'ອາສາສະໝັກ',
         'volunteering' => 'ທ່ານເປັນອາສາສະໝັກ ✓',
         'questions' => 'ຄຳຖາມ ແລະ ຄຳເຫັນ',
+        'add_to_calendar' => 'ເພີ່ມໃສ່ປະຕິທິນ',
+        'calendar_file' => 'ໂທລະສັບ ຫຼື Outlook',
+        'reminder_title' => 'ແຈ້ງເຕືອນ: :title',
     ],
     'inspire' => [
         'title' => 'ຄົນໃນຊຸມຊົນຂອງພວກເຮົາ ເລົ່າເລື່ອງດ້ວຍຕົນເອງ',

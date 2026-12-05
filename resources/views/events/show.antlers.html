@@ -28,6 +28,14 @@
                 <dt>{{ trans key="site.events.entry" }}</dt><dd>{{ entry_fee ?? trans:site.events.free }}</dd>
                 {{ if contact_phone }}<dt>{{ trans key="site.events.contact" }}</dt><dd style="user-select:all">{{ contact_phone }}</dd>{{ /if }}
             </dl>
+            {{# Add to calendar, until the event ends (App\Tags\EventCalendar): Google Calendar, or the calendar file. #}}
+            {{ event_calendar }}{{ if calendar_upcoming }}
+                <div class="share">
+                    <span class="muted small">{{ trans key="site.events.add_to_calendar" }}</span>
+                    <a class="share-btn" href="{{ calendar_google }}" target="_blank" rel="noopener">Google</a>
+                    <a class="share-btn" href="{{ calendar_file }}" rel="nofollow">{{ trans key="site.events.calendar_file" }}</a>
+                </div>
+            {{ /if }}{{ /event_calendar }}
             {{ if rsvp_enabled }}{{ livewire:event-rsvp-box :entry-id="id" :ask-volunteers="volunteers_needed" }}{{ /if }}
             {{ if map_url }}<a class="btn ghost" href="{{ map_url }}" target="_blank" rel="noopener">{{ trans key="site.events.map" }}</a>{{ /if }}
             {{ partial:share }}

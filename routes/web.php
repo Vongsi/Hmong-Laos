@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CallsController;
+use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\MemberProfileController;
 use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\OldFeedAddressController;
@@ -10,6 +11,10 @@ use Illuminate\Support\Facades\Route;
 use Statamic\Facades\Site;
 
 Route::get('manifest/{site}.webmanifest', [PwaController::class, 'manifest'])->where('site', '[a-z]+');
+
+// "Add to calendar" on an event's page: its calendar file, for phones and Outlook (App\Support\EventCalendar).
+Route::get('calendar/{event}.ics', EventCalendarController::class)->where('event', '[A-Za-z0-9-]+')
+    ->middleware('throttle:60,1')->name('events.calendar');
 
 // A customer's own payment receipt, for the history on their order page (secret link, like the page).
 Route::get('order/receipt', OrderReceiptController::class)->middleware('throttle:60,1')->name('order.receipt');

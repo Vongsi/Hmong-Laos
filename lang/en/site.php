@@ -129,6 +129,9 @@ return [
         'volunteer' => 'Volunteer',
         'volunteering' => "You're volunteering ✓",
         'questions' => 'Questions & comments',
+        'add_to_calendar' => 'Add to calendar',
+        'calendar_file' => 'Phone or Outlook',
+        'reminder_title' => 'Reminder: :title',
     ],
     'inspire' => [
         'title' => 'People from our community, in their own words',

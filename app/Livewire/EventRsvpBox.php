@@ -17,7 +17,8 @@ class EventRsvpBox extends Component
 
     public function mount(string $entryId, $askVolunteers = false): void
     {
-        $this->entryId = $entryId;
+        // One list for the event, whichever language's page this is.
+        $this->entryId = EventRsvp::eventId($entryId);
         $this->askVolunteers = (bool) $askVolunteers;
     }
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\CP\SellerPayoutController;
 use App\Http\Controllers\CP\WhatsAppController;
 use App\Listeners\NotifyEntryByPush;
 use App\Listeners\ReadCopiesBack;
+use App\Listeners\RemindAgainWhenEventMoves;
 use App\Listeners\SendOrderWhatsApp;
 use App\Listeners\ShareEntryToFacebook;
 use App\Listeners\SkipPlaceholderEmails;
@@ -85,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(EntrySaved::class, [TrackMemberSubmission::class, 'saved']);
         Event::listen(EntrySaving::class, [SyncCopiesPublished::class, 'saving']);
         Event::listen(EntrySaved::class, [SyncCopiesPublished::class, 'saved']);
+        Event::listen(EntrySaving::class, RemindAgainWhenEventMoves::class);
 
         // Photos in Bard text keep a size and position (app/Bard/PhotoLayout.php). In the control panel,
         // public/vendor/app/js/cp.js and css/cp.css show them and add buttons to change them.

@@ -5,6 +5,7 @@ use App\Jobs\SendEntryPushNotification;
 use App\Shop\OnePay;
 use App\Shop\Shop;
 use App\Support\Calls;
+use App\Support\EventReminders;
 use App\Support\MarketPrices;
 use App\Support\Weather;
 use Illuminate\Foundation\Inspiring;
@@ -39,6 +40,17 @@ Artisan::command('push:send-pending', function () {
 })->purpose('Send phone notifications for entries marked "Send a phone notification" that are now live');
 
 Schedule::command('push:send-pending')->everyTenMinutes()->withoutOverlapping();
+
+// About a day before an event, a phone notification to members who said they're going (App\Support\EventReminders).
+Artisan::command('events:remind', function () {
+    $sent = EventReminders::send();
+
+    $sent === null
+        ? $this->warn('Web push keys are not set; no event reminders sent.')
+        : $this->info("Reminded {$sent} member(s) of an event.");
+})->purpose('Send phone reminders about a day before events to members going to them');
+
+Schedule::command('events:remind')->everyTenMinutes()->withoutOverlapping();
 
 // World prices of gold, silver and crude oil for the home page (App\Support\MarketPrices). Their sources update daily
 // (gold, silver) and weekly (oil).
