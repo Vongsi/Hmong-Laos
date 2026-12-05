@@ -50,9 +50,12 @@ final class Visits
             return false;
         }
 
-        // Opened in the browser window: not fetched by the service worker to keep a saved page (public/sw.js).
+        // Opened in the browser window, straight or passed on by the service worker (public/sw.js), which sends pages
+        // on as "navigate" (with an "empty" destination): not the worker's own fetches of saved pages ("cors"), nor a
+        // page in a frame. Older browsers send neither header.
+        $mode = $request->headers->get('Sec-Fetch-Mode');
         $dest = $request->headers->get('Sec-Fetch-Dest');
-        if ($dest !== null && $dest !== 'document') {
+        if (($mode !== null && $mode !== 'navigate') || ($dest !== null && ! in_array($dest, ['document', 'empty'], true))) {
             return false;
         }
         if (preg_match('/prefetch|prerender/i', $request->headers->get('Sec-Purpose', '').' '.$request->headers->get('Purpose', ''))) {

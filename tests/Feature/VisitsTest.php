@@ -32,7 +32,7 @@ class VisitsTest extends TestCase
     {
         // Each request with only its own headers (they would carry over to the next one).
         return $this->flushHeaders()->withServerVariables(['REMOTE_ADDR' => $ip])
-            ->withHeaders(['User-Agent' => $agent, 'Sec-Fetch-Dest' => 'document', ...$headers])
+            ->withHeaders(['User-Agent' => $agent, 'Sec-Fetch-Mode' => 'navigate', 'Sec-Fetch-Dest' => 'document', ...$headers])
             ->get($path);
     }
 
@@ -45,7 +45,8 @@ class VisitsTest extends TestCase
     {
         $this->open('/lo/privacy', ['Referer' => 'https://l.facebook.com/l.php?u=x'])->assertOk();
         $this->open('/lo/privacy')->assertOk();
-        $this->open('/en/privacy/')->assertOk();
+        // Passed on by the service worker (public/sw.js), as Chrome does.
+        $this->open('/en/privacy/', ['Sec-Fetch-Dest' => 'empty'])->assertOk();
         // Someone else on the same network (another phone).
         $this->open('/privacy', agent: self::FACEBOOK_APP)->assertOk();
 
@@ -65,8 +66,9 @@ class VisitsTest extends TestCase
         $this->open('/lo/privacy', agent: 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)');
         $this->open('/lo/privacy', agent: 'WhatsApp/2.24.1.6 A');
         $this->open('/lo/privacy', agent: '');
-        // The service worker keeping a saved page (public/sw.js), and a page the browser fetched ahead.
-        $this->open('/lo/privacy', ['Sec-Fetch-Dest' => 'empty']);
+        // The service worker keeping a saved page (public/sw.js), a page in a frame, and one the browser fetched ahead.
+        $this->open('/lo/privacy', ['Sec-Fetch-Mode' => 'cors', 'Sec-Fetch-Dest' => 'empty']);
+        $this->open('/lo/privacy', ['Sec-Fetch-Dest' => 'iframe']);
         $this->open('/lo/privacy', ['Sec-Purpose' => 'prefetch;prerender']);
         // Not a page of the site, or not one that was shown.
         $this->open('/lo/no-such-page')->assertNotFound();
