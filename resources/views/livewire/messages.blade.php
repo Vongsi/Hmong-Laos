@@ -7,6 +7,12 @@
             <aside class="chat-list" aria-label="{{ __('site.messages.title') }}">
                 <div class="chat-list-top">
                     <button type="button" class="btn green" wire:click="startGroup">+ {{ __('site.messages.new_group') }}</button>
+                    {{-- Sound for new messages on this device: public/js/live.js shows it (once live updates are on),
+                         keeps it on or off and plays the sound. wire:ignore keeps what it set when Livewire redraws. --}}
+                    <button type="button" class="btn ghost chat-sound" data-message-sound aria-pressed="true" title="{{ __('site.messages.sound') }}" aria-label="{{ __('site.messages.sound') }}" wire:ignore hidden>
+                        <svg class="sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+                        <svg class="sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+                    </button>
                 </div>
                 @if ($requests->isNotEmpty())
                     <h2 class="chat-list-head">{{ __('site.messages.requests') }} <span class="chat-unread">{{ $requests->count() }}</span></h2>

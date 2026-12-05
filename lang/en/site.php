@@ -282,6 +282,7 @@ return [
     ],
     // Private messages between members (App\Support\Messaging).
     'messages' => [
+        'sound' => 'Sound for new messages',
         'title' => 'Messages',
         'join_prompt' => 'Join or sign in to send messages to other members.',
         'requests' => 'Message requests',

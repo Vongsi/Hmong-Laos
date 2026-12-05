@@ -1,5 +1,5 @@
 // Daim Av Hlub service worker: offline reading of pages already visited, fast repeat visits,
-// and push notifications for new events and announcements.
+// and push notifications (new events and announcements, messages and calls).
 const VERSION = 'hl-v3';
 const STATIC = VERSION + '-static';
 const PAGES = VERSION + '-pages';
@@ -79,17 +79,35 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+// A new message (tag messages-<conversation>, App\Notifications\NewMessagePushed) sounds and buzzes again even when it
+// replaces the last one (renotify), except while the site is open on the screen: public/js/live.js plays its own
+// sound there, so the notification comes silently. Calls buzz as App\Notifications\IncomingCallPushed asks.
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: event.data && event.data.text() }; }
   const title = data.title || 'Daim Av Hlub';
-  event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || '',
-    icon: data.icon || '/icons/icon-192.png',
-    badge: '/icons/badge-96.png',
-    tag: data.tag,
-    data: { url: (data.data && data.data.url) || data.url || '/' },
-  }));
+  const message = String(data.tag || '').startsWith('messages-');
+  const show = (onScreen) => {
+    const options = {
+      body: data.body || '',
+      icon: data.icon || '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
+      tag: data.tag,
+      data: { url: (data.data && data.data.url) || data.url || '/' },
+    };
+    if (message && onScreen) {
+      options.silent = true;
+    } else {
+      if (Array.isArray(data.vibrate)) options.vibrate = data.vibrate;
+      if (data.renotify && data.tag) options.renotify = true;
+    }
+    return self.registration.showNotification(title, options);
+  };
+  const onScreen = message
+    ? self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((wins) => wins.some((w) => w.visibilityState === 'visible'), () => false)
+    : Promise.resolve(false);
+  event.waitUntil(onScreen.then(show));
 });
 
 self.addEventListener('notificationclick', (event) => {

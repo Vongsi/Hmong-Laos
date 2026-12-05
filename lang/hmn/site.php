@@ -192,6 +192,8 @@ return [
     ],
     // Private messages between members (App\Support\Messaging).
     'messages' => [
+        // Draft: the team to check the Hmong wording.
+        'sound' => 'Suab thaum muaj lus tshiab',
         'title' => 'Lus sib tham',
         'join_prompt' => 'Koom los yog nkag rau hauv kom xa tau lus rau lwm tus tswv cuab.',
         'requests' => 'Kev thov xa lus',
