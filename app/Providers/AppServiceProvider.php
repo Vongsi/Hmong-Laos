@@ -118,7 +118,7 @@ class AppServiceProvider extends ServiceProvider
         Statamic::pushCpRoutes(fn () => Route::post('seller-payouts/prepare', [SellerPayoutController::class, 'prepare'])->name('seller-payouts.prepare'));
 
         Statamic::script('app', 'cp.js?v=6');
-        Statamic::style('app', 'cp.css?v=3');
+        Statamic::style('app', 'cp.css?v=4');
 
         // Site URLs are relative ("/", "/lo/", "/en/"), so links use the address the visitor came in on.
         // Behind a proxy (Cloudflare, Nginx) that would be http://, so follow APP_URL's https.

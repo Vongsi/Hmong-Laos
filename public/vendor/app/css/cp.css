@@ -20,3 +20,49 @@ svg[data-photo-icon]{width:20px!important;height:20px!important;max-width:none!i
 .photo-layout-bar button[aria-pressed="true"]{color:#fff;background:#1f2937;border-color:#1f2937}
 .dark .photo-layout-bar{color:#d1d5db}
 .dark .photo-layout-bar button[aria-pressed="true"]{color:#111827;background:#e5e7eb;border-color:#e5e7eb}
+
+/* The dashboard's Visits widget (resources/views/widgets/visits.blade.php, App\Widgets\Visits): stat tiles, a column
+   a day for the last 30 days (one hue; its details on hover and keyboard focus), and short lists with share bars.
+   Dark mode takes its own steps of the same blue under .dark. */
+.dah-visits{--bar:#257de0;--track:#cce3fd;--rule:rgba(127,127,127,.28);--up:#006c10;--down:#c43435;--tip-bg:#191919;--tip-ink:#efefef;padding:16px 20px;font-size:14px}
+.dark .dah-visits{--bar:#338ced;--track:#0e3d7e;--up:#0aac23;--down:#eb6263;--tip-bg:#efefef;--tip-ink:#191919}
+.dah-visits h2{margin:0 0 4px;font-size:16px;font-weight:600}
+.dah-visits h3{margin:0 0 6px;font-size:14px;font-weight:600}
+.dah-visits .note{margin:0 0 14px;font-size:13px;opacity:.7}
+.dah-visits .muted{opacity:.7}
+.dah-visits .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px}
+.dah-visits .tile{border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.dah-visits .tile-label{font-size:13px;opacity:.75}
+.dah-visits .tile-value{font-size:26px;font-weight:600;line-height:1.25}
+.dah-visits .tile-sub{font-size:12px;opacity:.75}
+.dah-visits .tile-change{font-size:12px;font-weight:600}
+.dah-visits .tile-change.up{color:var(--up)}
+.dah-visits .tile-change.down{color:var(--down)}
+.dah-visits .chart{display:grid;grid-template-columns:auto 1fr;gap:0 8px;margin:0 0 4px}
+.dah-visits .ticks{display:flex;flex-direction:column;justify-content:space-between;height:130px;font-size:11px;opacity:.7;text-align:right;font-variant-numeric:tabular-nums;transform:translateY(-.5em)}
+.dah-visits .plot{position:relative;height:130px;background:linear-gradient(var(--rule),var(--rule)) 0 0/100% 1px no-repeat,linear-gradient(var(--rule),var(--rule)) 0 50%/100% 1px no-repeat,linear-gradient(var(--rule),var(--rule)) 0 100%/100% 1px no-repeat}
+.dah-visits .cols{position:absolute;inset:0;display:flex;align-items:stretch;gap:2px}
+.dah-visits .col{position:relative;flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;outline:none;cursor:default}
+.dah-visits .bar{display:block;width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0}
+.dah-visits .col:hover .bar,.dah-visits .col:focus-visible .bar{filter:brightness(1.18)}
+.dah-visits .col:focus-visible{box-shadow:0 0 0 2px var(--bar);border-radius:4px}
+.dah-visits .tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:5;white-space:nowrap;padding:6px 9px;border-radius:6px;background:var(--tip-bg);color:var(--tip-ink);font-size:12px;line-height:1.4;pointer-events:none}
+.dah-visits .tip.start{left:0;transform:none}
+.dah-visits .tip.end{left:auto;right:0;transform:none}
+.dah-visits .tip b{font-size:14px}
+.dah-visits .col:hover .tip,.dah-visits .col:focus .tip{display:block}
+.dah-visits .axis{display:flex;justify-content:space-between;margin:4px 0 0;font-size:11px;opacity:.7}
+.dah-visits details{margin:8px 0 18px;font-size:13px}
+.dah-visits summary{cursor:pointer;opacity:.8}
+.dah-visits table{margin-top:8px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dah-visits th,.dah-visits td{padding:3px 14px 3px 0;text-align:right;border-bottom:1px solid var(--rule)}
+.dah-visits th:first-child,.dah-visits td:first-child{text-align:left}
+.dah-visits .lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}
+.dah-visits ol,.dah-visits ul{margin:0;padding:0;list-style:none}
+.dah-visits li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--rule);font-size:13px}
+.dah-visits li .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dah-visits li .name a{text-decoration:underline}
+.dah-visits li .path{display:block;font-size:11px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dah-visits li .figure{font-variant-numeric:tabular-nums;text-align:right}
+.dah-visits .meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.dah-visits .meter span{display:block;height:100%;border-radius:4px;background:var(--bar)}
