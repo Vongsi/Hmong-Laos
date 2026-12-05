@@ -147,6 +147,12 @@ They are used in Antlers templates with `{{ livewire:comments :entry-id="id" }}`
 
 **Globals → Home page pop-up** shows an important announcement or event in a pop-up when visitors open the home page. Pick a post, event, interview or product and the pop-up uses its title, photo, summary (and date and venue for events) in each visitor's language, with a button to it; title, message, photo, button text and link can be overridden, and optional first and last days (Laos dates) schedule it. Visitors close it with ×, the Close button, Escape or a click outside; it then stays closed on that device in every language, until the team changes the pop-up. Code: `app/Appearance/HomePopup.php` (what to show), `resources/views/partials/home_popup.antlers.html` (a native `<dialog>`), and the end of `public/js/site.js` (opening and remembering).
 
+## Market prices
+
+The home page's price panel shows fuel prices in Vientiane Capital, then world prices of gold, silver and crude oil (`resources/views/partials/market_prices.antlers.html`).
+- **Fuel** (`app/Support/FuelPrices.php`): after each government announcement, the Feed team or a Moderator adds the new prices under **Collections → Fuel prices**: regular petrol, super petrol and diesel in kip a litre, the day they start, and optionally the announcement's link (shown as the source). The panel shows the latest prices in effect and each one's change since the prices before (red ▲ up, green ▼ down). Prices entered early show from their day; prices not updated for 60 days disappear.
+- **World prices** (`app/Support/MarketPrices.php`) are fetched every six hours from open data and labelled "World prices".
+
 ## Phone app (installable website)
 
 The site can be installed on a phone's home screen and opens like an app, with no app store needed. Visitors see a "Get … on your phone" box on the home page.
