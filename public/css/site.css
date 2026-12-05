@@ -1289,6 +1289,15 @@ button.chat-head-text{cursor:pointer}
 .market-item.silver{--dot:#C9CED6}
 .market-item.brent{--dot:#3B3F46}
 .market-item.wti{--dot:#9A6A3A}
+.market-item.regular{--dot:#3D7DD8}
+.market-item.super{--dot:#D2497C}
+.market-item.diesel{--dot:#5A5F69}
+/* Fuel in Vientiane Capital: the change since the prices before, red when it went up and green when it went down. */
+.market-item dd.change{font-weight:700;color:var(--ink-2)}
+.market-item dd.change.up{color:var(--red)}
+.market-item dd.change.down{color:var(--green)}
+/* "World prices", between the fuel prices and the world ones. */
+.market-world{align-self:flex-start;margin-top:3px}
 .market-item dd{margin:0;text-align:right;white-space:nowrap;font-size:10px;color:var(--ink-2)}
 .market-item dd b{font-size:12px;color:var(--ink)}
 .market-item dd.more{font-size:9.5px}

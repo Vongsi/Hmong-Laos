@@ -1,0 +1,63 @@
+title: 'Fuel prices'
+tabs:
+  main:
+    display: 'Fuel prices'
+    sections:
+    - display: 'Fuel prices in Vientiane Capital'
+      instructions: 'After each government announcement, add the new prices for Vientiane Capital (Fuel prices → Create Entry), with the day they start. The home page shows the latest ones in effect, with the change since the ones before (App\Support\FuelPrices). Entered early, they show from that day. Prices older than 60 days are no longer shown.'
+      fields:
+      - handle: title
+        field:
+          type: text
+          display: Title
+          visibility: hidden
+      - handle: date
+        field:
+          type: date
+          display: 'In effect from'
+          instructions: 'The day the new prices start, as in the announcement.'
+          required: true
+          listable: true
+      - handle: regular
+        field:
+          type: integer
+          display: 'Regular petrol (ແອັດຊັງທຳມະດາ)'
+          instructions: 'Kip a litre.'
+          listable: true
+          width: 33
+          validate:
+            - required
+            - 'min:1000'
+            - 'max:500000'
+      - handle: super
+        field:
+          type: integer
+          display: 'Super petrol (ແອັດຊັງພິເສດ)'
+          instructions: 'Kip a litre.'
+          listable: true
+          width: 33
+          validate:
+            - required
+            - 'min:1000'
+            - 'max:500000'
+      - handle: diesel
+        field:
+          type: integer
+          display: 'Diesel (ກາຊວນ)'
+          instructions: 'Kip a litre.'
+          listable: true
+          width: 33
+          validate:
+            - required
+            - 'min:1000'
+            - 'max:500000'
+      - handle: announcement
+        field:
+          type: text
+          input_type: url
+          display: 'Announcement link'
+          instructions: 'Optional: where the government published them (a web page or Facebook post). Shown as the source.'
+          validate:
+            - nullable
+            - url
+            - 'starts_with:https://,http://'

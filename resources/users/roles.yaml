@@ -5,7 +5,7 @@
 
 # All member content in one role (or use the team roles below for one area each): reviews and publishes what
 # members send through "Sell with us" (products) and "Share" (news, events,
-# stories), and manages those. Cannot see orders, customers, users, pages or settings.
+# stories), and manages those, and enters the fuel prices of Vientiane Capital. Cannot see orders, customers, users, pages or settings.
 # Assign it under Users → (member) → Roles.
 moderator:
   title: Moderator
@@ -45,6 +45,11 @@ moderator:
     - create interviews entries
     - delete interviews entries
     - publish interviews entries
+    - view fuel_prices entries
+    - edit fuel_prices entries
+    - create fuel_prices entries
+    - delete fuel_prices entries
+    - publish fuel_prices entries
     - view categories terms
     - view topics terms
     - view suggest_person form submissions
@@ -128,7 +133,7 @@ event_team:
     - edit assets assets
 
 # Feed team: Feed posts (members' too: review, publish, ask for changes) and Inspire stories, with their photos and
-# "Suggest a person" for Inspire.
+# "Suggest a person" for Inspire, and the fuel prices of Vientiane Capital after each government announcement.
 feed_team:
   title: Feed team
   permissions:
@@ -150,6 +155,11 @@ feed_team:
     - create interviews entries
     - delete interviews entries
     - publish interviews entries
+    - view fuel_prices entries
+    - edit fuel_prices entries
+    - create fuel_prices entries
+    - delete fuel_prices entries
+    - publish fuel_prices entries
     - view categories terms
     - view topics terms
     - view provinces terms

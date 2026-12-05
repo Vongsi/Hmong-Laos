@@ -2,14 +2,15 @@
 
 namespace App\Tags;
 
+use App\Support\FuelPrices;
 use App\Support\MarketPrices as Prices;
 use Carbon\CarbonImmutable;
 use Statamic\Tags\Tags;
 
 /**
- * {{ market_prices }}…{{ metals:gold:baht }} {{ oil:brent:barrel_usd }} {{ metals:date }}…{{ /market_prices }}: the world
- * prices of gold, silver and crude oil (App\Support\MarketPrices). Each kind is there only while it's up to date, and
- * the tag renders nothing when neither is.
+ * {{ market_prices }}…{{ fuel:items }} {{ metals:gold:baht }} {{ oil:brent:barrel_usd }} {{ metals:date }}…{{ /market_prices }}:
+ * fuel prices in Vientiane Capital (App\Support\FuelPrices), and the world prices of gold, silver and crude oil
+ * (App\Support\MarketPrices). Each kind is there only while it's up to date, and the tag renders nothing when none is.
  */
 class MarketPrices extends Tags
 {
@@ -17,19 +18,27 @@ class MarketPrices extends Tags
 
     public function index()
     {
-        $prices = Prices::current();
-        if (! $prices) {
+        $prices = Prices::current() ?? [];
+        $fuel = FuelPrices::forPanel();
+        if (! $prices && ! $fuel) {
             return '';
         }
 
         $dated = fn (?array $part) => $part ? [...$part, 'date' => CarbonImmutable::parse($part['date'])->format('j M')] : null;
+        $metals = $dated($prices['metals'] ?? null);
+        $oil = $dated($prices['oil'] ?? null);
 
         return [
-            'metals' => $dated($prices['metals'] ?? null),
-            'oil' => $dated($prices['oil'] ?? null),
+            'fuel' => $fuel,
+            'metals' => $metals,
+            'oil' => $oil,
+            'world' => $metals || $oil,
             'baht_grams' => Prices::BAHT_GRAMS,
-            'metals_source' => Prices::SOURCE_PAGES['metals'],
-            'oil_source' => Prices::SOURCE_PAGES['oil'],
+            'sources' => array_values(array_filter([
+                $fuel && $fuel['source'] ? ['name' => __('site.prices.announcement'), 'url' => $fuel['source']] : null,
+                $metals ? ['name' => 'Exchange API', 'url' => Prices::SOURCE_PAGES['metals']] : null,
+                $oil ? ['name' => 'U.S. EIA', 'url' => Prices::SOURCE_PAGES['oil']] : null,
+            ])),
         ];
     }
 }
