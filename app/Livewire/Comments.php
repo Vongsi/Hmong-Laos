@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Comment;
 use App\Models\CommentReport;
+use App\Support\OriginalEntry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
@@ -26,7 +27,9 @@ class Comments extends Component
 
     public function mount(string $entryId): void
     {
-        $this->entryId = $entryId;
+        // One conversation for the post, whichever language's page this is: its readers in every language see each
+        // other's comments and "… is typing" (the live channel is this id too).
+        $this->entryId = OriginalEntry::id($entryId);
     }
 
     public function startReply(int $commentId): void
