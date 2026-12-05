@@ -162,7 +162,9 @@ rm -r /opt/dah/dah.sql /opt/dah/upload-*
 ## 2. Automatic deploys
 
 GitHub Actions (`.github/workflows/deploy.yml`) checks the code after every push to `main`, then logs in to the
-server with a key that can do nothing but run `deploy.sh`. Set it up once.
+server with a key that can do nothing but run `deploy.sh`. Set it up once. Until then (no server yet, no secrets
+below), the deploy step says "No server set up yet" and passes; with only some of the secrets it fails and names
+the missing ones.
 
 On your computer, make a key pair just for GitHub:
 
