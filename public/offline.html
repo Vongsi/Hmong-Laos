@@ -15,6 +15,32 @@
   <p lang="lo">ບໍ່ມີອິນເຕີເນັດ. ໜ້າທີ່ທ່ານເຄີຍເປີດແລ້ວ ຍັງອ່ານໄດ້.</p>
   <p lang="en">You're offline. Pages you opened before can still be read.</p>
   <p><button class="btn" onclick="location.reload()">↻</button></p>
+  <!-- What the member saved for later, kept on this device (public/sw.js): readable now. Hmong heading still to come from the team. -->
+  <section data-saved hidden>
+    <h2 class="h-sm" lang="lo">ສິ່ງທີ່ທ່ານບັນທຶກໄວ້ ອ່ານໄດ້ດຽວນີ້</h2>
+    <h2 class="h-sm" lang="en" style="margin-top:0">What you saved, readable now</h2>
+    <ul style="padding-left:20px;display:flex;flex-direction:column;gap:8px"></ul>
+  </section>
 </main>
+<script>
+caches.open('hl-saved').then(function (c) { return c.match('/__saved-index'); })
+  .then(function (r) { return r ? r.json() : null; })
+  .then(function (index) {
+    var items = index ? Object.keys(index.items).map(function (k) { return index.items[k]; }) : [];
+    if (!items.length) return;
+    items.sort(function (a, b) { return b.at - a.at; });
+    var list = document.querySelector('[data-saved] ul');
+    items.forEach(function (item) {
+      var a = document.createElement('a');
+      a.href = item.url;
+      a.textContent = item.title || item.url;
+      var li = document.createElement('li');
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    document.querySelector('[data-saved]').hidden = false;
+  })
+  .catch(function () {});
+</script>
 </body>
 </html>

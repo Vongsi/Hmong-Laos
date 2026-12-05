@@ -9,6 +9,11 @@
         <span>{{ trans key="site.messages.title" }}</span>
         {{ messages_badge }}
     </a>
+    {{# What they saved for later (App\Support\Saved). #}}
+    <a href="{{ base }}account/saved">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+        <span>{{ trans key="site.saved.title" }}</span>
+    </a>
     {{# The Invite friends card on My account (App\Support\Invites). #}}
     <a href="{{ base }}account#invite">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg>

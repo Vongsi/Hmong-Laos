@@ -20,6 +20,7 @@ use App\Listeners\TrackMemberSubmission;
 use App\Listeners\TrackOrderDelivery;
 use App\Listeners\TrackOrderPayment;
 use App\Listeners\TrackSellerPayout;
+use App\Models\SavedEntry;
 use App\Models\User;
 use App\Search\AllWordsIndex;
 use App\Services\FacebookPage;
@@ -40,6 +41,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaved;
 use Statamic\Events\EntrySaving;
 use Statamic\Events\FormSubmitted;
@@ -72,6 +74,8 @@ class AppServiceProvider extends ServiceProvider
         // First: a copy in another language that was just saved holds only its own values from here on.
         Event::listen(EntrySaved::class, ReadCopiesBack::class);
         Event::listen(EntrySaved::class, ShareEntryToFacebook::class);
+        // A post, event, story or product taken off the site for good leaves the members' Saved lists (App\Support\Saved).
+        Event::listen(EntryDeleted::class, fn (EntryDeleted $event) => SavedEntry::where('entry_id', $event->entry->id())->delete());
         Event::listen(EntrySaved::class, NotifyEntryByPush::class);
         Event::listen(EntrySaving::class, [TrackOrderDelivery::class, 'saving']);
         Event::listen(EntrySaved::class, [TrackOrderDelivery::class, 'saved']);

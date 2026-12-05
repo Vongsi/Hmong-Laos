@@ -6,6 +6,8 @@
     {{ if logged_in }}
         {{# Their work experience and education, shown on their profile (App\Livewire\MemberCareer). #}}
         {{ livewire:member-career }}
+        {{# What they saved for later (App\Support\Saved), also kept on their device to read offline. #}}
+        {{ livewire:my-saved }}
         {{# Then the member's own things, the latest 5 of each; "See all" opens each list on its own page. #}}
         {{ livewire:my-submissions kind="posts" }}
         {{ livewire:my-submissions kind="products" }}

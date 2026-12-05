@@ -1,0 +1,1 @@
+<button type="button" class="like save {{ $saved ? 'on' : '' }}" wire:click="toggle" aria-pressed="{{ $saved ? 'true' : 'false' }}"><span aria-hidden="true">{{ $saved ? '★' : '☆' }}</span> {{ $saved ? __('site.saved.saved') : __('site.saved.save') }}</button>

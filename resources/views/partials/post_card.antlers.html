@@ -14,5 +14,6 @@
     <div class="post-actions">
         {{ livewire:like-button :entry-id="id" :key="id" }}
         <a class="like" href="{{ url }}#comments">💬 {{ trans key="site.feed.comments" }}</a>
+        {{ livewire:save-button :entry-id="id" :key="id | ensure_left('save-')" }}
     </div>
 </article>

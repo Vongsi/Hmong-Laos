@@ -38,6 +38,7 @@
             {{ /if }}{{ /event_calendar }}
             {{ if rsvp_enabled }}{{ livewire:event-rsvp-box :entry-id="id" :ask-volunteers="volunteers_needed" }}{{ /if }}
             {{ if map_url }}<a class="btn ghost" href="{{ map_url }}" target="_blank" rel="noopener">{{ trans key="site.events.map" }}</a>{{ /if }}
+            <div class="post-actions">{{ livewire:save-button :entry-id="id" }}</div>
             {{ partial:share }}
         </div>
     </aside>

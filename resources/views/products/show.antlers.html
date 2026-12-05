@@ -19,7 +19,8 @@
             {{ if maker }}<p class="muted">{{ trans key="site.shop.made_by" :name="maker" }}{{ provinces }} · {{ title }}{{ /provinces }}</p>{{ /if }}
             {{ if summary }}<p class="lede">{{ summary }}</p>{{ /if }}
             {{ livewire:add-to-cart :product-id="id" }}
-            <div class="post-actions">{{ livewire:like-button :entry-id="id" }}</div>
+            {{# ☆ Save: their wishlist, on My account → Saved (App\Support\Saved). #}}
+            <div class="post-actions">{{ livewire:like-button :entry-id="id" }}{{ livewire:save-button :entry-id="id" }}</div>
             {{ partial:share }}
         </div>
     </div>
