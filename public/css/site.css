@@ -1376,3 +1376,20 @@ button.chat-head-text{cursor:pointer}
 .rte-video-label{overflow:hidden;font-size:12px;color:var(--ink-2);white-space:nowrap;text-overflow:ellipsis}
 .rte-video-link .rte-video-label{font-size:13px;font-weight:600;color:var(--ink)}
 .rte-video.ProseMirror-selectednode{outline:3px solid var(--indigo);outline-offset:2px}
+
+/* Work experience and education: the two cards on My account (livewire/member-career.blade.php), a box for each row
+   added, and the lists on a member's profile (App\Support\Career). */
+.career-cards{display:flex;flex-direction:column;gap:20px}
+.career-item{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;padding:14px;background:var(--surface-2);border:2px dashed var(--line);border-radius:var(--wobble-box,14px)}
+.career-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:start}
+.career-grid .field input,.career-grid .field select,.career-grid .field textarea{width:100%}
+.career-years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.career-now,.career-wide{grid-column:1/-1}
+.career-now{font-weight:600}
+.career-remove{align-self:flex-end;color:var(--red)}
+.career-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media (max-width:520px){.career-grid{grid-template-columns:minmax(0,1fr)}}
+.career-show{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}
+.career-list{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
+.career-list li{display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:3px solid var(--indigo);overflow-wrap:anywhere}
+.career-list p{margin:4px 0 0;color:var(--ink-2)}

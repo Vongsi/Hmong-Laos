@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Career;
 use App\Support\Countries;
 use App\Support\Messaging;
 use App\Support\PlainText;
@@ -35,6 +36,12 @@ class User extends Authenticatable
                     $user->setAttribute($field, PlainText::line($user->getAttribute($field)));
                 }
             }
+            // Work experience and education: the same, row by row, newest first (from My account or the control panel).
+            foreach ([Career::WORK, Career::EDUCATION] as $list) {
+                if ($user->isDirty($list) && $user->getAttribute($list) !== null) {
+                    $user->setAttribute($list, Career::clean($list, $user->getAttribute($list)) ?: null);
+                }
+            }
         });
 
         // Their chats go with the account, and they leave their groups (photos included).
@@ -61,6 +68,8 @@ class User extends Authenticatable
             'last_seen_at' => 'datetime',
             'accepts_messages' => 'boolean',
             'messages_disabled' => 'boolean',
+            'work_history' => 'array',
+            'education' => 'array',
         ];
     }
 
