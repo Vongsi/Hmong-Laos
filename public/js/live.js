@@ -1,5 +1,5 @@
-// Live comment features for signed-in members (Laravel Reverb through Echo):
-// shows "Name is typing…" under the comment box and refreshes the list when someone posts.
+// Live features for signed-in members (Laravel Reverb through Echo): who's online, "Name is typing…" under the comment
+// box and in a chat, the comment list and the Messages page kept up to date, and a sound for new messages.
 (function () {
   var cfg = window.HL_LIVE;
   var EchoClass = window.Echo && (window.Echo.default || window.Echo);
@@ -56,10 +56,83 @@
       })
       .catch(function () {});
   }
+  // A sound for a new message (two short notes made in the browser, and a buzz on phones that can), on any page while
+  // the site is open: quieter in the conversation they're reading. In the background with phone notifications on, the
+  // notification sounds instead (public/sw.js). Browsers only let a page make sound once the member has tapped or
+  // typed on it, so it's made ready then. "Sound for new messages" on the Messages page turns it off on this device.
+  var SOUND_KEY = 'hl-message-sound';
+  var audio = null;
+  var lastDing = 0;
+  var pushing = false;     // this device gets phone notifications (public/js/app.js)
+  function soundOn() { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch (err) { return true; } }
+  function unlock() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audio) {
+      try { audio = new Ctx(); } catch (err) { return; }
+      // iPhones start the sound only after something has played during a tap: a moment of silence.
+      try { var s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050); s.connect(audio.destination); s.start(0); } catch (err) {}
+    }
+    if (audio.state === 'suspended') audio.resume().catch(function () {});
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (type) {
+    document.addEventListener(type, unlock, { capture: true, passive: true });
+  });
+  function ding(quiet) {
+    var now = Date.now();
+    if (!soundOn() || now - lastDing < 1500) return;
+    lastDing = now;
+    if (!quiet && navigator.vibrate && document.visibilityState === 'visible') { try { navigator.vibrate(120); } catch (err) {} }
+    // Not yet allowed (no tap since the page opened): nothing, rather than a sound later at a random moment.
+    if (!audio || audio.state !== 'running') return;
+    var t = audio.currentTime;
+    [[880, 0], [1320, 0.12]].forEach(function (note) {
+      var o = audio.createOscillator();
+      var g = audio.createGain();
+      var start = t + note[1];
+      o.type = 'sine';
+      o.frequency.value = note[0];
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(quiet ? 0.04 : 0.12, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
+      o.connect(g); g.connect(audio.destination);
+      o.start(start); o.stop(start + 0.36);
+    });
+  }
+  function checkPush() {
+    if (!('serviceWorker' in navigator) || !window.Notification || Notification.permission !== 'granted') { pushing = false; return; }
+    navigator.serviceWorker.getRegistration()
+      .then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; })
+      .then(function (sub) { pushing = !!sub; }, function () { pushing = false; });
+  }
+  checkPush();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') checkPush(); });
+  function newMessageSound(conversation) {
+    var onScreen = document.visibilityState === 'visible';
+    if (!onScreen && pushing) return;
+    ding(onScreen && !!document.querySelector('[data-live-chat="' + conversation + '"]'));
+  }
+  // The switch on the Messages page (shown only here, where live updates are on). Turning it on plays a sample.
+  function soundSwitches() {
+    document.querySelectorAll('[data-message-sound]').forEach(function (b) {
+      b.setAttribute('aria-pressed', soundOn() ? 'true' : 'false');
+      b.hidden = false;
+      if (b.dataset.soundReady) return;
+      b.dataset.soundReady = '1';
+      b.addEventListener('click', function () {
+        var on = !soundOn();
+        try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (err) {}
+        document.querySelectorAll('[data-message-sound]').forEach(function (x) { x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        if (on) { unlock(); lastDing = 0; ding(false); }
+      });
+    });
+  }
+
   echo.private('App.Models.User.' + cfg.userId)
     .listen('.message.sent', function (e) {
       var chat = chats[e.conversation];
       if (chat) { clearTimeout(chat.hide); chat.line.textContent = ''; }
+      newMessageSound(e.conversation);
       if (messagesPage()) window.Livewire.dispatch('message-received', { conversation: e.conversation });
       else refreshUnread();
     })
@@ -166,6 +239,7 @@
   });
 
   function init() {
+    soundSwitches();
     document.querySelectorAll('[data-live-comments]').forEach(function (box) {
       if (box.dataset.liveReady) return;
       box.dataset.liveReady = '1';

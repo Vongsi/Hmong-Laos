@@ -283,6 +283,7 @@ return [
     ],
     // Private messages between members (App\Support\Messaging).
     'messages' => [
+        'sound' => 'ສຽງເມື່ອມີຂໍ້ຄວາມໃໝ່',
         'title' => 'ຂໍ້ຄວາມ',
         'join_prompt' => 'ເຂົ້າຮ່ວມ ຫຼື ເຂົ້າສູ່ລະບົບ ເພື່ອສົ່ງຂໍ້ຄວາມຫາສະມາຊິກຄົນອື່ນ.',
         'requests' => 'ຄຳຂໍສົ່ງຂໍ້ຄວາມ',

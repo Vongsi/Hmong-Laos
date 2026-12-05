@@ -28,8 +28,11 @@ class NewMessagePushed extends Notification
             ->body($this->body)
             ->icon(url('/icons/icon-192.png'))
             ->badge(url('/icons/badge-96.png'))
-            // One notification per conversation, replaced by the next.
+            // One notification per conversation, replaced by the next, which sounds and buzzes again (renotify), unless
+            // the site is open on the screen: then public/sw.js shows it silently and public/js/live.js plays its own.
             ->tag('messages-'.$this->conversationId)
+            ->renotify()
+            ->vibrate([200, 100, 200])
             ->data(['url' => $this->url])
             ->options(['TTL' => 86400, 'urgency' => 'high']);
     }

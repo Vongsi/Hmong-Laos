@@ -66,6 +66,10 @@ class Messaging
     // How many of the latest messages a report sends the team.
     const REPORT_EXCERPT = 20;
 
+    // At most one phone notification per conversation this often (seconds): each one sounds (NewMessagePushed), so a
+    // burst of short messages doesn't buzz for every line.
+    const PUSH_EVERY = 30;
+
     // Times are shown in Laos time, like the rest of the community's dates.
     const TIMEZONE = 'Asia/Vientiane';
 
@@ -314,8 +318,9 @@ class Messaging
     }
 
     /**
-     * The others' browsers (live) and phones (a notification, at most one every 2 minutes per conversation). In a
-     * group, only members who have joined; between two members, also the one who hasn't accepted yet (the request).
+     * The others' browsers (live) and phones (a notification, at most one every PUSH_EVERY seconds per
+     * conversation). In a group, only members who have joined; between two members, also the one who hasn't accepted
+     * yet (the request).
      */
     private static function tellNew(Conversation $conversation, User $from): void
     {
@@ -340,7 +345,7 @@ class Messaging
 
     private static function push(User $to, Conversation $conversation, string $title): void
     {
-        if (! Cache::add("messages-push:{$to->id}:{$conversation->id}", true, 120)) {
+        if (! Cache::add("messages-push:{$to->id}:{$conversation->id}", true, self::PUSH_EVERY)) {
             return;
         }
         try {
