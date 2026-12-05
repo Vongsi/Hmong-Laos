@@ -2,10 +2,16 @@
 # Let's Encrypt that it renews itself, the live features passed on to Reverb, and everything else to PHP.
 {
 	email {$ACME_EMAIL}
+	# A browser opening the site by a number (https://192.168.1.3:8443, testing on a phone) doesn't say which site it
+	# wants: give it this one's certificate. Not used on the live site.
+	default_sni {$DEFAULT_SNI:localhost}
 	frankenphp
 }
 
-{$SERVER_NAME} {
+# SERVER_ALIASES: more addresses for the same site, e.g. this computer's Wi-Fi address to test on a phone
+# (deploy/README.md, "Testing on a phone"). Empty on the live site. Caddy's own certificate authority signs addresses
+# that aren't public names (localhost, numbers): a phone trusts them once it has that authority's certificate.
+{$SERVER_NAME} {$SERVER_ALIASES} {
 	root * /app/public
 	encode zstd br gzip
 

@@ -192,7 +192,7 @@
 window.HL_LIVE = {
     key: "{{ config:broadcasting.connections.reverb.key }}",
     host: "{{ config:broadcasting.connections.reverb.browser.host }}",
-    port: {{ config:broadcasting.connections.reverb.browser.port ?? 443 }},
+    port: "{{ config:broadcasting.connections.reverb.browser.port ?? 443 }}",
     scheme: "{{ config:broadcasting.connections.reverb.browser.scheme ?? 'https' }}",
     csrf: "{{ csrf_token }}",
     userId: {{ current_user:id | to_json }}
@@ -200,7 +200,7 @@ window.HL_LIVE = {
 </script>
 <script src="/js/vendor/pusher-8.6.0.min.js"></script>
 <script src="/js/vendor/echo-2.5.0.js"></script>
-<script src="/js/live.js?v=5"></script>
+<script src="/js/live.js?v=6"></script>
 {{# Voice and video calls between members: the call screen, on every page so a call can ring anywhere. #}}
 {{ call_labels }}
 <script src="/js/calls.js?v=4"></script>

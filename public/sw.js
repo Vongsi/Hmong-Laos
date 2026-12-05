@@ -212,10 +212,10 @@ self.addEventListener('push', (event) => {
   const show = (onScreen) => {
     const options = {
       body: data.body || '',
-      icon: data.icon || '/icons/icon-192.png',
+      icon: here(data.icon, '/icons/icon-192.png'),
       badge: '/icons/badge-96.png',
       tag: data.tag,
-      data: { url: (data.data && data.data.url) || data.url || '/' },
+      data: { url: here((data.data && data.data.url) || data.url, '/') },
     };
     if (message && onScreen) {
       options.silent = true;
@@ -232,9 +232,16 @@ self.addEventListener('push', (event) => {
   event.waitUntil(onScreen.then(show));
 });
 
+// Links in notifications are made on the sender's address: open them on this device's (the same on the live site; on
+// the test site they differ, e.g. localhost on the computer and its Wi-Fi address on a phone).
+function here(link, fallback) {
+  const url = new URL(link || fallback, self.location.origin);
+  return self.location.origin + url.pathname + url.search + url.hash;
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data.url || '/', self.location.origin).href;
+  const url = here(event.notification.data.url, '/');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
       for (const w of wins) if (w.url === url && 'focus' in w) return w.focus();
