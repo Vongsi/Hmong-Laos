@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Like;
+use App\Support\OriginalEntry;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -14,7 +15,8 @@ class LikeButton extends Component
 
     public function mount(string $entryId): void
     {
-        $this->entryId = $entryId;
+        // One count for the post, whichever language's page (or feed card) this is.
+        $this->entryId = OriginalEntry::id($entryId);
     }
 
     public function toggle(): void

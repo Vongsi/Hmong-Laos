@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\OriginalEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Statamic\Facades\Entry;
 
 /**
  * A member's answer to an event: going or interested, and whether they volunteer. Kept for the event's original
@@ -25,6 +25,6 @@ class EventRsvp extends Model
     /** The entry RSVPs are kept for: the event's original, whichever language's page it was answered on. */
     public static function eventId(string $entryId): string
     {
-        return Entry::find($entryId)?->root()->id() ?? $entryId;
+        return OriginalEntry::id($entryId);
     }
 }
