@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Shop\SellerPayouts;
 use App\Shop\Shop;
 use App\Support\Countries;
+use App\Support\Invites;
 use App\Support\ProfilePhoto;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -310,6 +311,9 @@ class Account extends Component
             // Members who sell (or were paid before) say where their money goes.
             'askCurrentPassword' => self::asksCurrentPassword(),
             'photoUrl' => ProfilePhoto::url($user?->avatar, 192),
+            // Their invite link (its code is made the first time) and how many friends joined with it.
+            'inviteLink' => $user ? Invites::link($user, $this->site) : null,
+            'invitedCount' => $user ? Invites::joined($user) : 0,
             'isSeller' => Auth::check() && (Entry::query()->where('collection', 'products')->whereJsonContains('submitted_by', (string) Auth::id())->exists()
                 || Entry::query()->where('collection', SellerPayouts::COLLECTION)->whereJsonContains('seller', (string) Auth::id())->exists()),
         ]);

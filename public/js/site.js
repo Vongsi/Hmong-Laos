@@ -28,6 +28,17 @@
     else window.prompt('', url);
   });
 
+  // Invite friends (My account): "Share" opens the phone's own share menu (WhatsApp, Messenger, LINE, SMS…), where
+  // the browser has one; elsewhere the button stays hidden and the other buttons do.
+  if (navigator.share) {
+    document.querySelectorAll('[data-native-share]').forEach(function (btn) { btn.hidden = false; });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-native-share]');
+    if (!btn || !navigator.share) return;
+    navigator.share({ text: btn.getAttribute('data-text'), url: btn.getAttribute('data-url') }).catch(function () {});
+  });
+
   // Site map: "Open all" / "Close all" for the tree's sections.
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-tree-all]');

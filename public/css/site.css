@@ -50,6 +50,8 @@ a{color:var(--indigo)}
 :focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:4px}
 
 /* ---------- site header ---------- */
+/* Jumping to #invite, #sign-in, #comments… (and keyboard focus) stops below the sticky header, not under it. */
+html{scroll-padding-top:96px}
 /* The header's white stops above the paj ntaub band (its last 8px), so the page shows through between the stitches. */
 .site-head{background:linear-gradient(var(--surface),var(--surface)) top/100% calc(100% - 8px) no-repeat;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .head-in{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -283,6 +285,7 @@ p{margin:0}
 .phase .panel .eyebrow{color:var(--indigo)}
 .note{background:var(--surface-2);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--ink-2)}
 .note.warn{border-left:4px solid var(--red);color:var(--ink)}
+.invite-note{border-left:4px solid var(--green);color:var(--ink)}
 /* A post, event or story shown in its original language because nobody has translated it yet (partials/translation_note). */
 .translation-note{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;font-size:13px}
 .translation-note svg{flex:none;width:16px;height:16px}

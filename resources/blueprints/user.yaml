@@ -252,3 +252,23 @@ fields:
         hm: Hmoob
         lo: ລາວ
         en: English
+  -
+    handle: invited_by
+    field:
+      type: users
+      display: 'Invited by'
+      instructions: 'The member whose invite link they joined with (App\Support\Invites).'
+      max_items: 1
+      mode: select
+      visibility: read_only
+      listable: hidden
+      width: 50
+  -
+    handle: invite_code
+    field:
+      type: text
+      display: 'Invite code'
+      instructions: 'In their invite link (…/join?ref=CODE). Made the first time they open My account.'
+      visibility: read_only
+      listable: hidden
+      width: 50

@@ -575,6 +575,25 @@ return [
         'wa_add' => 'Ntxiv koj tus xov tooj',
         'wa_change' => 'Hloov',
         'wa_code_message' => ':code yog koj tus code nkag rau :brand. Siv tau 10 feeb. Tsis txhob qhia rau leej twg: peb pab neeg yeej tsis thov koj tus code no.',
+        // Draft: the team to check the Hmong wording of the reset email.
+        'mail_reset_subject' => 'Teeb lo lus zais tshiab rau :brand',
+        'mail_reset_hello' => 'Nyob zoo :name,',
+        'mail_reset_hello_anyone' => 'Nyob zoo,',
+        'mail_reset_body' => 'Muaj ib qho kev thov teeb lo lus zais tshiab rau koj tus account. Nias lub pob hauv qab no los teeb ib lo tshiab.',
+        'mail_reset_button' => 'Teeb lo lus zais tshiab',
+        'mail_reset_expires' => 'Qhov link no siv tau :minutes feeb.',
+        'mail_reset_ignore' => 'Yog koj tsis tau thov, tsis tas ua dab tsi: koj lo lus zais tseem zoo li qub.',
+        'mail_reset_link' => 'Yog lub pob tsis ua haujlwm, qhib qhov link no:',
+    ],
+    // Draft: the team to check the Hmong wording of Invite friends.
+    'invite' => [
+        'title' => 'Caw phooj ywg',
+        'help' => 'Xa koj qhov link rau phooj ywg thiab tsev neeg. Thaum lawv tsim account nrog qhov link no, lawv tus account yuav qhia tias koj yog tus caw lawv.',
+        'your_link' => 'Koj qhov link caw',
+        'message' => 'Los koom nrog kuv hauv :brand.',
+        'share' => 'Qhia rau phooj ywg',
+        'joined' => '{0} Tseem tsis tau muaj phooj ywg koom nrog koj qhov link.|{1} 1 tus phooj ywg tau koom nrog koj qhov link lawm.|[2,*] :count tus phooj ywg tau koom nrog koj qhov link lawm.',
+        'invited_you' => ':name caw koj los koom nrog.',
     ],
     'popup' => [
         'eyebrow' => 'Tseem ceeb',
