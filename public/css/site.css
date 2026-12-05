@@ -437,6 +437,21 @@ img{max-width:100%;height:auto;display:block}
 .error{color:var(--red);margin-top:4px}
 .row-wrap{display:flex;gap:8px;flex-wrap:wrap}
 .like{background:none;border:0;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:13px}
+/* Polls on news posts (livewire/poll): answers to tap, then each answer's share as a bar on its track, with the
+   percentage and number of votes in words beside it. Members add one on the Share page (.share-poll). */
+.poll h2{margin:0}
+.poll-answers{display:flex;flex-direction:column;gap:8px}
+.poll-answer{width:100%;justify-content:flex-start;text-align:left;white-space:normal}
+.poll-answer[aria-pressed="true"]{border-color:var(--indigo);color:var(--indigo)}
+.poll-results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.poll-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.poll-results .mine .poll-row > span{font-weight:700}
+.poll-bar{height:10px;margin:4px 0 2px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.poll-bar span{display:block;height:100%;background:var(--indigo);border-radius:4px}
+/* The total and closing time, set apart from the last answer's own count. */
+.poll-results + p{margin:0;padding-top:10px;border-top:1px solid var(--line)}
+.share-poll .poll-answer-edit{flex-direction:row;align-items:center;gap:8px}
+.share-poll .poll-answer-edit input{flex:1;min-width:0}
 .like.on{color:var(--red)}
 /* ☆ Save (App\Livewire\SaveButton): at the end of the row, gold once saved. */
 .post-actions .save{margin-left:auto}

@@ -20,6 +20,7 @@ use App\Listeners\TrackMemberSubmission;
 use App\Listeners\TrackOrderDelivery;
 use App\Listeners\TrackOrderPayment;
 use App\Listeners\TrackSellerPayout;
+use App\Models\PollVote;
 use App\Models\SavedEntry;
 use App\Models\User;
 use App\Search\AllWordsIndex;
@@ -76,6 +77,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(EntrySaved::class, ShareEntryToFacebook::class);
         // A post, event, story or product taken off the site for good leaves the members' Saved lists (App\Support\Saved).
         Event::listen(EntryDeleted::class, fn (EntryDeleted $event) => SavedEntry::where('entry_id', $event->entry->id())->delete());
+        // And a post's poll votes (App\Support\Polls).
+        Event::listen(EntryDeleted::class, fn (EntryDeleted $event) => PollVote::where('entry_id', $event->entry->id())->delete());
         Event::listen(EntrySaved::class, NotifyEntryByPush::class);
         Event::listen(EntrySaving::class, [TrackOrderDelivery::class, 'saving']);
         Event::listen(EntrySaved::class, [TrackOrderDelivery::class, 'saved']);

@@ -64,6 +64,36 @@ tabs:
                       validate:
                         - required
                         - 'new App\Rules\VideoLink'
+    # A poll under the post (App\Support\Polls, App\Livewire\Poll); members can add one when they share a post.
+    - display: Poll
+      instructions: 'Optional: a question with 2 to 6 answers, shown under the post. Signed-in members vote once and can change their vote until it closes; everyone sees the results. Translate the question and answers under "Working in", keeping the answers in the same order: votes are counted by their place in the list, for all languages together.'
+      fields:
+      - handle: poll_question
+        field:
+          type: text
+          display: Question
+          character_limit: 200
+          localizable: true
+          validate:
+            - 'required_with:poll_options'
+      - handle: poll_options
+        field:
+          type: list
+          display: Answers
+          instructions: 'One per line, 2 to 6. Once people have voted, only correct the words: don''t reorder or remove answers.'
+          localizable: true
+          validate:
+            - 'required_with:poll_question'
+            - array
+            - 'min:2'
+            - 'max:6'
+      - handle: poll_closes
+        field:
+          type: date
+          display: Voting closes
+          instructions: 'Optional, Laos time. Leave empty to keep it open.'
+          time_enabled: true
+          localizable: false
   sidebar:
     display: Sidebar
     sections:

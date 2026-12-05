@@ -194,6 +194,45 @@
             <p class="muted small">{{ __('site.contribute.video_help') }}</p>
             @error('videoUrl') <p class="error small">{{ $message }}</p> @enderror
 
+            @if ($type === 'post')
+                {{-- A poll under the post (App\Support\Polls), reviewed with it. --}}
+                @if ($pollAnswers)
+                    <fieldset class="share-qa share-poll">
+                        <legend class="small" style="font-weight:600">{{ __('site.poll.label') }}</legend>
+                        <p class="muted small">{{ __('site.poll.help') }}</p>
+                        <label class="field">{{ __('site.poll.question') }}
+                            <input wire:model="pollQuestion" maxlength="200" placeholder="{{ __('site.poll.question_placeholder') }}">
+                        </label>
+                        @error('pollQuestion') <p class="error small">{{ $message }}</p> @enderror
+                        <div class="share-qa-pair" role="group" aria-labelledby="poll-answers-label">
+                            <span class="small" id="poll-answers-label" style="font-weight:600">{{ __('site.poll.answers') }}</span>
+                            @foreach ($pollAnswers as $i => $answer)
+                                <div class="field poll-answer-edit" wire:key="poll-answer-{{ $i }}">
+                                    <input wire:model="pollAnswers.{{ $i }}" maxlength="100" placeholder="{{ __('site.poll.answer', ['n' => $i + 1]) }}" aria-label="{{ __('site.poll.answer', ['n' => $i + 1]) }}">
+                                    @if (count($pollAnswers) > 2)
+                                        <button class="link small" type="button" wire:click="removePollAnswer({{ $i }})" style="color:var(--red)"
+                                                aria-label="{{ __('site.contribute.remove_question') }}: {{ __('site.poll.answer', ['n' => $i + 1]) }}">{{ __('site.contribute.remove_question') }}</button>
+                                    @endif
+                                </div>
+                                @error('pollAnswers.'.$i) <p class="error small">{{ $message }}</p> @enderror
+                            @endforeach
+                            @error('pollAnswers') <p class="error small">{{ $message }}</p> @enderror
+                            @if (count($pollAnswers) < \App\Support\Polls::MAX_ANSWERS)
+                                <button class="btn ghost" type="button" wire:click="addPollAnswer" style="align-self:flex-start">+ {{ __('site.poll.add_answer') }}</button>
+                            @endif
+                        </div>
+                        <label class="field">{{ __('site.poll.closes_input') }}
+                            <input type="datetime-local" wire:model="pollCloses" data-laos-input>
+                            <small class="time-hint" wire:ignore></small>
+                        </label>
+                        @error('pollCloses') <p class="error small">{{ $message }}</p> @enderror
+                        <button class="link small" type="button" wire:click="removePoll" style="align-self:flex-start;color:var(--red)">{{ __('site.poll.remove') }}</button>
+                    </fieldset>
+                @else
+                    <button class="btn ghost" type="button" wire:click="addPoll" style="align-self:flex-start">📊 {{ __('site.poll.add') }}</button>
+                @endif
+            @endif
+
             <div class="sell-row">
                 @if ($type === 'post')
                     <label class="field">{{ __('site.contribute.category') }}

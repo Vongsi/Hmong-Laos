@@ -7,6 +7,7 @@ use App\Livewire\Concerns\ManagesSubmissions;
 use App\Rules\VideoLink;
 use App\Shop\Shop;
 use App\Support\PlainText;
+use App\Support\Polls;
 use App\Support\RichText;
 use App\Support\VideoLinks;
 use Illuminate\Support\Carbon;
@@ -113,6 +114,15 @@ class MemberPosts extends Component
     /** @var list<array{question: string, answer: string}> */
     public array $qa = [];
 
+    /** A poll under a news post (App\Support\Polls), reviewed with it; the form shows it while it has answers. */
+    public string $pollQuestion = '';
+
+    /** @var list<string> */
+    public array $pollAnswers = [];
+
+    /** When voting closes (date picker, Laos time), or empty to keep it open. */
+    public string $pollCloses = '';
+
     /** A photo being added to the text (public/js/rich-text.js uploads it, then calls storeTextPhoto). */
     public $textPhoto = null;
 
@@ -163,6 +173,9 @@ class MemberPosts extends Component
         if ($type === 'post') {
             $this->body = $this->bodyLoaded = RichText::toHtml($entry->get('content'));
             $this->category = (string) self::first($entry->get('categories'));
+            $this->pollQuestion = (string) $entry->get('poll_question');
+            $this->pollAnswers = array_values(array_map('strval', (array) $entry->get('poll_options')));
+            $this->pollCloses = self::localInput($entry->get('poll_closes'));
         } elseif ($type === 'event') {
             $this->body = $this->bodyLoaded = RichText::toHtml($entry->get('content'));
             $this->starts = self::localInput($entry->get('start_date'));
@@ -242,6 +255,34 @@ class MemberPosts extends Component
         $this->qa = array_values($this->qa) ?: [['question' => '', 'answer' => '']];
     }
 
+    public function addPoll(): void
+    {
+        if ($this->type === 'post' && ! $this->pollAnswers) {
+            $this->pollAnswers = ['', ''];
+        }
+    }
+
+    public function removePoll(): void
+    {
+        $this->reset('pollQuestion', 'pollAnswers', 'pollCloses');
+        $this->resetValidation(['pollQuestion', 'pollAnswers', 'pollAnswers.*', 'pollCloses']);
+    }
+
+    public function addPollAnswer(): void
+    {
+        if ($this->pollAnswers && count($this->pollAnswers) < Polls::MAX_ANSWERS) {
+            $this->pollAnswers[] = '';
+        }
+    }
+
+    public function removePollAnswer(int $index): void
+    {
+        if (count($this->pollAnswers) > 2) {
+            unset($this->pollAnswers[$index]);
+            $this->pollAnswers = array_values($this->pollAnswers);
+        }
+    }
+
     public function save(): void
     {
         $user = Auth::user();
@@ -298,6 +339,7 @@ class MemberPosts extends Component
             'Language: '.Site::get($entry->locale())->name(),
             $this->type === 'event' ? 'Starts: '.$this->starts.' (Laos time)' : null,
             trim($this->videoUrl) !== '' ? 'Video: '.PlainText::link($this->videoUrl) : null,
+            $this->type === 'post' && $this->pollAnswers ? 'Poll: '.PlainText::line($this->pollQuestion).' ('.implode(' / ', array_map(fn ($answer) => PlainText::line((string) $answer), $this->pollAnswers)).')' : null,
         ]));
 
         $this->resetForm();
@@ -333,7 +375,7 @@ class MemberPosts extends Component
             'post' => [
                 'body' => ['required', 'string', 'max:200000', $this->richCheck(10000, true)],
                 'category' => ['nullable', Rule::in($this->options('categories')->keys()->all())],
-            ],
+            ] + $this->pollRules($filled),
             'event' => [
                 'body' => ['nullable', 'string', 'max:200000', $this->richCheck(5000, false)],
                 'starts' => ['required', 'date_format:Y-m-d\TH:i', function ($attribute, $value, $fail) {
@@ -437,6 +479,30 @@ class MemberPosts extends Component
         return (PlainText::line($pair['question'] ?? '') === '') !== (PlainText::lines($pair['answer'] ?? '') === '');
     }
 
+    /** A poll, when the form has one: a question and 2 to 6 different answers, closing in the future if at all. */
+    private function pollRules(\Closure $filled): array
+    {
+        if (! $this->pollAnswers) {
+            return [];
+        }
+
+        return [
+            'pollQuestion' => ['required', 'string', 'max:200', $filled],
+            'pollAnswers' => ['array', 'min:2', 'max:'.Polls::MAX_ANSWERS, function ($attribute, $value, $fail) {
+                $answers = array_filter(array_map(fn ($answer) => mb_strtolower(PlainText::line((string) $answer)), (array) $value));
+                if (count($answers) !== count(array_unique($answers))) {
+                    $fail(__('site.poll.distinct'));
+                }
+            }],
+            'pollAnswers.*' => ['required', 'string', 'max:100', $filled],
+            'pollCloses' => ['nullable', 'date_format:Y-m-d\TH:i', function ($attribute, $value, $fail) {
+                if (self::parseLocal((string) $value)?->isPast()) {
+                    $fail(__('site.contribute.starts_past'));
+                }
+            }],
+        ];
+    }
+
     /** The fields only this type has. */
     private function typeData(?EntryContract $entry, $userId): array
     {
@@ -446,6 +512,9 @@ class MemberPosts extends Component
                 'video_url' => PlainText::link($this->videoUrl),
                 'categories' => $this->category ? [$this->category] : [],
                 'author' => (string) $userId,
+                'poll_question' => $this->pollAnswers ? PlainText::line($this->pollQuestion) : null,
+                'poll_options' => $this->pollAnswers ? array_map(fn ($answer) => PlainText::line((string) $answer), $this->pollAnswers) : null,
+                'poll_closes' => $this->pollAnswers ? self::parseLocal($this->pollCloses)?->utc()->format('Y-m-d H:i') : null,
             ],
             'event' => [
                 'content' => $this->richContent($entry),
@@ -532,6 +601,7 @@ class MemberPosts extends Component
     {
         $this->reset('editing', 'title', 'summary', 'body', 'bodyLoaded', 'textPhoto', 'textUploads', 'province', 'category', 'topic', 'photo', 'keepPhoto', 'starts', 'ends', 'venue', 'mapUrl', 'phone', 'fee', 'rsvp', 'volunteers', 'person', 'role', 'videoUrl', 'qa', 'sent');
         $this->resetErrorBag();
+        $this->reset('pollQuestion', 'pollAnswers', 'pollCloses');
     }
 
     protected function messages(): array
