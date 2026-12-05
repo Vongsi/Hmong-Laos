@@ -104,6 +104,12 @@ return [
         'schedule' => 'Cov sij hawm no yog sij hawm Nplog Teb (UTC+7).',
         'entered' => 'Raws li koj lub sij hawm: :time (:zone)',
     ],
+    // Only the event wording below is in Hmong so far (to be checked by the team); the rest falls back to English.
+    'events' => [
+        'add_to_calendar' => 'Ntxiv rau daim ntawv qhia hnub',
+        'calendar_file' => 'Xov tooj lossis Outlook',
+        'reminder_title' => 'Nco ntsoov: :title',
+    ],
     'members' => [
         // Marks the member's own card on the Members page.
         'you' => 'Koj',
