@@ -942,6 +942,26 @@ button.chat-head-text{cursor:pointer}
 .bell-btn[aria-current="page"]{color:var(--red);border-color:var(--red);box-shadow:1.5px 2px 0 var(--red)}
 @media (hover:hover){.bell-btn:hover{transform:translate(-1px,-1px);box-shadow:2.5px 3px 0 var(--sketch)}}
 .bell-btn:active{transform:translate(2px,3px);box-shadow:0 0 0 var(--sketch)}
+/* Phones: room for it, as for the cart (the online count just a dot and a number, the language without its globe;
+   on narrow ones no online count, which is still on the Members page, and with the cart too, no theme button). */
+@media (max-width:640px){
+  .head-actions:has(.bell-btn) .online-pill{gap:4px;padding:4px 2px;background:none;border:0;box-shadow:none}
+  .head-actions:has(.bell-btn) .lang svg{display:none}
+  .head-actions:has(.bell-btn) .lang select{padding-left:12px}
+}
+@media (max-width:400px){
+  .head-actions:has(.bell-btn) .online-pill,.head-actions:has(.bell-btn):has(.cart-btn) .theme-btn{display:none}
+}
+/* The smallest phones (320 px): everything a little tighter. */
+@media (max-width:340px){
+  .head-in:has(.bell-btn){padding-inline:12px;column-gap:8px}
+  .head-in:has(.bell-btn) .brand{gap:6px}
+  .head-in:has(.bell-btn) .brand svg{width:26px;height:26px}
+  .head-in:has(.bell-btn) .brand-name{font-size:15px}
+  .head-actions:has(.bell-btn){gap:6px}
+  .head-actions:has(.bell-btn) .theme-btn{display:none}
+  .head-actions:has(.bell-btn) .lang select{padding-right:22px}
+}
 /* Its list (/account/notifications): the new ones tinted, with a red dot. */
 .bell-head{align-items:center;flex-wrap:wrap}
 .notice-row{display:flex;align-items:flex-start;gap:12px;padding:12px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none;border-radius:10px}
