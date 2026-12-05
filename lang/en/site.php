@@ -661,6 +661,22 @@ return [
         'joined' => '{0} No friends have joined with your link yet.|{1} 1 friend has joined with your link.|[2,*] :count friends have joined with your link.',
         'invited_you' => ':name invited you to join.',
     ],
+    // Save for later (App\Support\Saved): the ☆ on posts, events, stories and products, and My account → Saved.
+    'saved' => [
+        'title' => 'Saved',
+        'save' => 'Save',
+        'saved' => 'Saved',
+        'help' => 'Only you see what you saved. The newest are also kept on this device, so you can read them without internet.',
+        'empty' => 'Nothing saved yet. Tap ☆ Save on a news post, event, story or product to find it here.',
+        'offline' => 'Offline',
+        'ended' => 'Ended',
+        'types' => [
+            'posts' => 'News',
+            'events' => 'Event',
+            'interviews' => 'Story',
+            'products' => 'Product',
+        ],
+    ],
     'popup' => [
         'eyebrow' => 'Important',
         'read_more' => 'Read more',

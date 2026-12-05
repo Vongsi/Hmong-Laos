@@ -103,4 +103,54 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshInstall);
   else refreshInstall();
+
+  // Saved for later (App\Support\Saved): this device keeps a copy of what the member saves, to read without internet
+  // (public/sw.js, apart from the pages visited lately, which come and go). Saving or unsaving (App\Livewire\SaveButton)
+  // adds or drops one; the Saved list (App\Livewire\MySaved) brings the device in line with the newest saves, and its
+  // rows say "Offline" once their copy is here. Signing out removes them all.
+  function tellWorker(msg) {
+    var now = navigator.serviceWorker.controller;
+    if (now) { now.postMessage(msg); return; }
+    navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage(msg); });
+  }
+  function markOffline(ids) {
+    document.querySelectorAll('[data-saved-id]').forEach(function (row) {
+      var mark = row.querySelector('[data-offline-mark]');
+      if (mark) mark.hidden = ids.indexOf(row.getAttribute('data-saved-id')) === -1;
+    });
+  }
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'saved-state') markOffline(e.data.ids || []);
+  });
+  window.addEventListener('entry-saved', function (e) {
+    var d = e.detail || {};
+    if (!d.id) return;
+    tellWorker(d.saved && d.url
+      ? { type: 'saved-add', user: d.user, items: [{ id: d.id, url: d.url, title: d.title || '' }] }
+      : { type: 'saved-remove', ids: [d.id] });
+  });
+  var lastSync = '';
+  function syncSaved() {
+    var data = document.querySelector('[data-saved-offline]');
+    if (!data) return;
+    var list;
+    try { list = JSON.parse(data.textContent); } catch (err) { return; }
+    if (!list || !list.user) return;
+    // Livewire redraws the list (another page of it): only ask again when the saves changed.
+    var key = JSON.stringify(list);
+    if (key === lastSync) { tellWorker({ type: 'saved-state' }); return; }
+    lastSync = key;
+    tellWorker({ type: 'saved-sync', user: list.user, items: list.items || [] });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a.menu-out')) tellWorker({ type: 'saved-clear' });
+  }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncSaved);
+  else syncSaved();
+  document.addEventListener('livewire:navigated', syncSaved);
+  if (window.MutationObserver) {
+    var again;
+    new MutationObserver(function () { clearTimeout(again); again = setTimeout(syncSaved, 200); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();

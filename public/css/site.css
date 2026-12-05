@@ -438,6 +438,9 @@ img{max-width:100%;height:auto;display:block}
 .row-wrap{display:flex;gap:8px;flex-wrap:wrap}
 .like{background:none;border:0;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:13px}
 .like.on{color:var(--red)}
+/* ☆ Save (App\Livewire\SaveButton): at the end of the row, gold once saved. */
+.post-actions .save{margin-left:auto}
+.post-actions button.save[aria-pressed="true"],.like.save.on{color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
 .card{color:inherit;text-decoration:none}
 a.btn{text-decoration:none;display:inline-block}
 .cover{border-radius:12px;width:100%;aspect-ratio:16/10;object-fit:cover}
@@ -1062,6 +1065,7 @@ button.chat-head-text{cursor:pointer}
   .gallery-thumbs button:not([aria-current="true"]):hover{border-color:color-mix(in srgb,var(--indigo) 45%,transparent)}
   .like:not(.on):hover{color:var(--ink);background:var(--surface-2)}
   .like.on:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.like.save.on:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}
   /* links */
   .link:hover{color:var(--indigo-2);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
   .nav a:not([aria-current="page"]):hover{color:var(--ink);background:var(--surface-2)}

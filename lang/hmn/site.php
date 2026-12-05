@@ -597,6 +597,22 @@ return [
         'joined' => '{0} Tseem tsis tau muaj phooj ywg koom nrog koj qhov link.|{1} 1 tus phooj ywg tau koom nrog koj qhov link lawm.|[2,*] :count tus phooj ywg tau koom nrog koj qhov link lawm.',
         'invited_you' => ':name caw koj los koom nrog.',
     ],
+    // Draft: the team to check the Hmong wording of Saved.
+    'saved' => [
+        'title' => 'Khaws cia',
+        'save' => 'Khaws',
+        'saved' => 'Khaws lawm',
+        'help' => 'Tsuas yog koj pom tej koj khaws cia. Cov tshiab tshaj kuj khaws rau hauv lub xov tooj no, koj thiaj nyeem tau thaum tsis muaj internet.',
+        'empty' => 'Tseem tsis tau khaws dab tsi. Nias ☆ Khaws ntawm xov xwm, kev tshwm sim, zaj dab neeg los yog khoom muag kom nws tuaj nyob ntawm no.',
+        'offline' => 'Nyeem tau tsis muaj internet',
+        'ended' => 'Dhau lawm',
+        'types' => [
+            'posts' => 'Xov xwm',
+            'events' => 'Kev tshwm sim',
+            'interviews' => 'Tshoov siab',
+            'products' => 'Khoom muag',
+        ],
+    ],
     'popup' => [
         'eyebrow' => 'Tseem ceeb',
         'read_more' => 'Nyeem ntxiv',
