@@ -30,6 +30,25 @@ return [
         'inspire' => 'Tshoov Siab',
     ],
     // World prices of gold, silver and crude oil, on the home page (App\Support\MarketPrices).
+    // Draft Hmong wording for event photo albums: to be checked by the team.
+    'album' => [
+        'title' => 'Duab',
+        'photos' => '{1} :count daim duab|[2,*] :count daim duab',
+        'open' => 'Phau duab',
+        'later' => 'Thaum nws pib lawm, koj ntxiv tau duab rau nws phau duab ntawm no.',
+        'back' => 'Rov qab mus rau yam koj tau qhia',
+        'edit_title' => 'Phau duab: :title',
+        'help' => 'Ntxiv cov duab ntawm kev tshwm sim: lawv tshwm rau nws nplooj tam sim ntawd, txhua tus pom. Ntau tshaj :max daim. Tsuas ntxiv cov duab koj thaij los yog tau kev tso cai xwb, thiab nug neeg ua ntej yuav qhia lawv cov duab ze ze.',
+        'add' => 'Ntxiv duab',
+        'added' => '{1} Ntxiv tau 1 daim duab lawm.|[2,*] Ntxiv tau :count daim duab lawm.',
+        'see' => 'Saib kev tshwm sim',
+        'count' => ':count ntawm :max daim duab',
+        'team_note' => 'Pab neeg kuj tshem tau duab thiab.',
+        'remove_confirm' => 'Tshem daim duab no tawm ntawm phau duab?',
+        'at_once' => 'Ib zaug tsis pub dhau :max daim.',
+        'full' => 'Phau duab puv lawm (:max daim).',
+        'closed' => 'Ntxiv tsis tau duab rau kev tshwm sim no ntawm no lawm.',
+    ],
     'prices' => [
         'section' => 'Nqi khw',
         'world_only' => 'Tsuas yog nqi thoob ntiaj teb xwb',

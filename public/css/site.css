@@ -1405,3 +1405,8 @@ button.chat-head-text{cursor:pointer}
 .career-list{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
 .career-list li{display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:3px solid var(--indigo);overflow-wrap:anywhere}
 .career-list p{margin:4px 0 0;color:var(--ink-2)}
+
+/* An event's photo album (events/show.antlers.html): square photos in a grid, each opening the full-screen viewer. */
+.album h3{display:flex;align-items:baseline;gap:8px}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.album-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--surface-2)}

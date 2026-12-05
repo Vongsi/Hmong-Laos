@@ -37,6 +37,25 @@ return [
         'all_interviews' => 'All interviews',
     ],
     // World prices of gold, silver and crude oil, on the home page (App\Support\MarketPrices).
+    // Photo albums of events (events/show.antlers.html, App\Livewire\EventAlbum on the Share page).
+    'album' => [
+        'title' => 'Photos',
+        'photos' => '{1} :count photo|[2,*] :count photos',
+        'open' => 'Photo album',
+        'later' => 'You can add photos to its album here once it starts.',
+        'back' => 'Back to what you shared',
+        'edit_title' => 'Photo album: :title',
+        'help' => 'Add photos from the event: they show on its page straight away, for everyone. Up to :max photos. Only add photos you took or may share, and ask people before showing them up close.',
+        'add' => 'Add photos',
+        'added' => '{1} 1 photo added.|[2,*] :count photos added.',
+        'see' => 'See the event',
+        'count' => ':count of :max photos',
+        'team_note' => 'The team can remove photos too.',
+        'remove_confirm' => 'Remove this photo from the album?',
+        'at_once' => 'Up to :max photos at a time.',
+        'full' => 'The album is full (:max photos).',
+        'closed' => 'Photos can no longer be added to this event here.',
+    ],
     'prices' => [
         'section' => 'Market prices',
         'world_only' => 'World prices only',

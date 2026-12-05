@@ -78,6 +78,16 @@ tabs:
             field:
               type: text
               display: What happens
+      - handle: album
+        field:
+          type: assets
+          display: Photo album
+          instructions: 'Photos from the event, shown on its page under the details; visitors tap one to see them large. The same in every language. The member who posted the event can add photos too, from their Share page (up to 60 in all), and the team gets an email when they do.'
+          container: assets
+          folder: event-albums
+          mode: grid
+          max_files: 60
+          localizable: false
   sidebar:
     display: Sidebar
     sections:
