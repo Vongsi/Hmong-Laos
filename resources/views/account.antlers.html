@@ -4,6 +4,8 @@
     <h1 style="font-size:clamp(28px,4.5vw,40px);text-align:center">{{ title }}</h1>
     {{ livewire:account }}
     {{ if logged_in }}
+        {{# Their work experience and education, shown on their profile (App\Livewire\MemberCareer). #}}
+        {{ livewire:member-career }}
         {{# Then the member's own things, the latest 5 of each; "See all" opens each list on its own page. #}}
         {{ livewire:my-submissions kind="posts" }}
         {{ livewire:my-submissions kind="products" }}

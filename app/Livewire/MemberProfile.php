@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\User;
 use App\Shop\Shop;
+use App\Support\Career;
 use App\Support\Messaging;
 use App\Support\ProfilePhoto;
 use Illuminate\Support\Collection;
@@ -20,8 +21,9 @@ use Statamic\Sites\Site as StatamicSite;
  * A member's profile (/members/12, /lo/members/12…; routes/web.php), opened from their card on the Members page.
  *
  * It shows only what members agree to show other members when they are in the members list ("Show me in the members
- * list": name, photo, province or country, and when they are online), plus the news posts they wrote, which already
- * carry their name on the site. Never their clan, district, phone or email, which My account promises only they and
+ * list": name, photo, province or country, and when they are online), the work experience and education they added
+ * on My account to show here (App\Livewire\MemberCareer), plus the news posts they wrote, which already carry their
+ * name on the site. Never their clan, district, phone or email, which My account promises only they and
  * the team see. Like the Members page it is for signed-in members; guests are asked to join, for any number, so they
  * can't tell who has an account. Members who aren't in the list, or who blocked the viewer, are "not found".
  * Everyone can see their own profile, to check what others see.
@@ -106,6 +108,9 @@ class MemberProfile extends Component
             'canMessage' => ! $isMe && Messaging::cannotStart($viewer, $member) === null,
             'messagesUrl' => route('messages.'.$this->site).'?to='.$member->id,
             'accountUrl' => $base.'/account',
+            // What they added on My account (App\Support\Career), newest first.
+            'jobs' => Career::clean(Career::WORK, $member->work_history),
+            'schools' => Career::clean(Career::EDUCATION, $member->education),
             'postCount' => $posts->count(),
             'posts' => $posts->take($this->shown)->map(fn (EntryContract $post) => $this->card($post))->all(),
         ] + $data);

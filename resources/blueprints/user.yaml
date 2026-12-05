@@ -105,6 +105,113 @@ fields:
       display: 'District or village'
       width: 50
   -
+    handle: work_history
+    field:
+      type: grid
+      mode: stacked
+      display: 'Work experience'
+      instructions: 'From My account; shown on their profile to signed-in members while they''re on the Members page. Kept newest first: current first, then by year.'
+      add_row: 'Add work'
+      fields:
+        -
+          handle: title
+          field:
+            type: text
+            display: 'Job or role'
+            width: 50
+            validate:
+              - required
+        -
+          handle: organization
+          field:
+            type: text
+            display: 'Organisation or company'
+            width: 50
+        -
+          handle: place
+          field:
+            type: text
+            display: Place
+            width: 50
+        -
+          handle: from
+          field:
+            type: integer
+            display: From
+            width: 25
+        -
+          handle: to
+          field:
+            type: integer
+            display: To
+            width: 25
+        -
+          handle: current
+          field:
+            type: toggle
+            display: 'Works here now'
+        -
+          handle: description
+          field:
+            type: textarea
+            display: 'What they do or did'
+  -
+    handle: education
+    field:
+      type: grid
+      mode: stacked
+      display: Education
+      instructions: 'From My account; shown on their profile like their work experience.'
+      add_row: 'Add education'
+      fields:
+        -
+          handle: level
+          field:
+            type: select
+            display: Level
+            width: 50
+            options:
+              primary: 'Primary school'
+              lower_secondary: 'Lower secondary'
+              upper_secondary: 'Upper secondary'
+              vocational: 'Vocational certificate'
+              diploma: 'Higher diploma'
+              bachelor: 'Bachelor''s degree'
+              master: 'Master''s degree'
+              doctorate: 'Doctorate (PhD)'
+              other: Other
+            validate:
+              - required
+        -
+          handle: school
+          field:
+            type: text
+            display: 'School, college or university'
+            width: 50
+        -
+          handle: subject
+          field:
+            type: text
+            display: Subject
+            width: 50
+        -
+          handle: from
+          field:
+            type: integer
+            display: From
+            width: 25
+        -
+          handle: to
+          field:
+            type: integer
+            display: To
+            width: 25
+        -
+          handle: current
+          field:
+            type: toggle
+            display: 'Studies here now'
+  -
     handle: show_in_directory
     field:
       type: toggle

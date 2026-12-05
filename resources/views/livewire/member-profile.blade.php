@@ -45,6 +45,41 @@
             <p class="note">{{ $member->show_in_directory ? __('site.members.own_profile') : __('site.members.own_profile_hidden') }}</p>
         @endif
 
+        {{-- Work experience and education from My account (App\Support\Career), newest first. --}}
+        @if ($jobs || $schools)
+            <div class="career-show">
+                @if ($jobs)
+                    <section class="panel">
+                        <h2 class="h-sm">{{ __('site.career.work') }}</h2>
+                        <ul class="career-list">
+                            @foreach ($jobs as $job)
+                                <li>
+                                    <b>{{ $job['title'] }}</b>
+                                    @if ($job['organization'] || $job['place'])<span>{{ implode(' · ', array_filter([$job['organization'], $job['place']])) }}</span>@endif
+                                    @if ($period = \App\Support\Career::period($job))<span class="muted small">{{ $period }}</span>@endif
+                                    @if ($job['description'])<p class="small">{!! nl2br(e($job['description'])) !!}</p>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+                @if ($schools)
+                    <section class="panel">
+                        <h2 class="h-sm">{{ __('site.career.education') }}</h2>
+                        <ul class="career-list">
+                            @foreach ($schools as $school)
+                                <li>
+                                    <b>{{ $school['level'] ? __('site.career.levels.'.$school['level']) : $school['school'] }}</b>
+                                    @if ($school['level'] && $school['school'] || $school['subject'])<span>{{ implode(' · ', array_filter([$school['level'] ? $school['school'] : null, $school['subject']])) }}</span>@endif
+                                    @if ($period = \App\Support\Career::period($school))<span class="muted small">{{ $period }}</span>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            </div>
+        @endif
+
         <section class="stack" style="gap:14px">
             <h2 class="h-sm">{{ __('site.members.posts') }} <span class="muted">({{ $postCount }})</span></h2>
             @if (! $posts)
