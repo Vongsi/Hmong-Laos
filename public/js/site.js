@@ -360,13 +360,18 @@ function photoViewer(t, onClose) {
 // (messages-unread); on the page, Enter sends on a computer (Shift+Enter for a new line; phones keep Enter for new
 // lines), the box grows with the text, and photos open full screen.
 (function () {
-  window.addEventListener('messages-unread', function (e) {
-    var n = e.detail ? Number(e.detail.count) || 0 : 0;
-    document.querySelectorAll('[data-unread-messages]').forEach(function (el) {
-      el.textContent = n > 99 ? '99+' : String(n);
-      el.hidden = !n;
-    });
-  });
+  function badges(selector) {
+    return function (e) {
+      var n = e.detail ? Number(e.detail.count) || 0 : 0;
+      document.querySelectorAll(selector).forEach(function (el) {
+        el.textContent = n > 99 ? '99+' : String(n);
+        el.hidden = !n;
+      });
+    };
+  }
+  window.addEventListener('messages-unread', badges('[data-unread-messages]'));
+  // The bell's number (App\Support\Bell), from the notifications page, the Messages page and live.js (bell-count).
+  window.addEventListener('bell-count', badges('[data-bell-count]'));
 
   function isBox(el) { return el && el.matches && el.matches('[data-chat-input]'); }
   document.addEventListener('keydown', function (e) {

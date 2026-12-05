@@ -139,6 +139,11 @@
     .listen('.conversation.updated', function (e) {
       if (messagesPage()) window.Livewire.dispatch('conversation-updated', { conversation: e.conversation });
       else refreshUnread();
+    })
+    // The bell (App\Support\Bell): its number, and the notifications page if it's open.
+    .listen('.bell.rang', function (e) {
+      window.dispatchEvent(new CustomEvent('bell-count', { detail: { count: e.count } }));
+      if (window.Livewire && document.querySelector('[data-bell-list]')) window.Livewire.dispatch('bell-rang');
     });
 
   var TYPING_TTL = 4000;   // hide a name this long after their last keystroke

@@ -7,6 +7,7 @@ use App\Models\ConversationMember;
 use App\Models\Message;
 use App\Models\User;
 use App\Shop\Shop;
+use App\Support\Bell;
 use App\Support\Calls;
 use App\Support\MessagePhoto;
 use App\Support\MessageVoice;
@@ -393,6 +394,8 @@ class Messages extends Component
         $list = Messaging::conversationsFor($me->id, $this->listed + 1);
         $chats = $list->take($this->listed)->map(fn (Conversation $c) => $this->listItem($c, $me));
         $this->dispatch('messages-unread', count: Messaging::unreadCount($me->id));
+        // Opening a conversation reads its notice under the bell too (App\Support\Bell).
+        $this->dispatch('bell-count', count: Bell::unread($me->id));
 
         $picking = in_array($this->panel, ['new-group', 'add'], true);
         $except = $this->panel === 'add' && $conversation ? $conversation->members->pluck('user_id')->all() : [];

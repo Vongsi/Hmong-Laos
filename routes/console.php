@@ -4,6 +4,7 @@ use App\Jobs\PostEntryToFacebook;
 use App\Jobs\SendEntryPushNotification;
 use App\Shop\OnePay;
 use App\Shop\Shop;
+use App\Support\Bell;
 use App\Support\Calls;
 use App\Support\EventReminders;
 use App\Support\MarketPrices;
@@ -86,6 +87,9 @@ Artisan::command('weather:update', function () {
 })->purpose('Fetch the weather and air quality across Laos for the home page');
 
 Schedule::command('weather:update')->everyThirtyMinutes()->withoutOverlapping();
+
+// The bell's notifications (App\Support\Bell): read ones are forgotten after 60 days, any after 180.
+Schedule::call(fn () => Bell::prune())->dailyAt('03:20')->name('bell:prune')->withoutOverlapping();
 
 // Calls nobody answered, or left open when a browser closed (App\Support\Calls).
 Schedule::call(fn () => Calls::expireStale())->everyMinute()->name('calls:expire')->withoutOverlapping();

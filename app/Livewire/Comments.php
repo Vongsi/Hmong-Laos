@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Comment;
 use App\Models\CommentReport;
+use App\Support\Bell;
 use App\Support\OriginalEntry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -55,12 +56,14 @@ class Comments extends Component
         }
         RateLimiter::hit($key, 60);
 
-        Comment::create([
+        $comment = Comment::create([
             'entry_id' => $this->entryId,
             'user_id' => Auth::id(),
             'parent_id' => $this->replyTo,
             'body' => trim($this->body),
         ]);
+        // The bell of the one they replied to, and of whoever shared the post.
+        Bell::commented($comment);
 
         $this->reset('body', 'replyTo');
         $this->dispatch('comment-posted', entryId: $this->entryId);

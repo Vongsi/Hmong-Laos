@@ -677,6 +677,27 @@ return [
             'products' => 'Product',
         ],
     ],
+    // The bell in the header and its list (App\Support\Bell, App\Livewire\MyNotifications). :name, :title and :group
+    // come in bold.
+    'bell' => [
+        'title' => 'Notifications',
+        'unread' => '{1} 1 new notification|[2,*] :count new notifications',
+        'all_read' => 'You have read them all.',
+        'read_all' => 'Mark all as read',
+        'new' => 'New',
+        'empty' => 'Nothing yet. Replies to your comments, likes and comments on what you share, answers from the team and new messages will show here.',
+        'someone' => 'A member',
+        'reply' => '{1} :name replied to your comment on :title|{2} :name and 1 other person replied to your comment on :title|[3,*] :name and :others others replied to your comment on :title',
+        'comment' => '{1} :name commented on :title|{2} :name and 1 other person commented on :title|[3,*] :name and :others others commented on :title',
+        'like' => '{1} Someone liked :title|[2,*] :count people liked :title',
+        'approved' => ':title is now on the website. Thank you for sharing!',
+        'approved_product' => ':title is now in the shop.',
+        'changes' => 'The team asked for changes to :title.',
+        'message' => '{1} :name sent you a message|[2,*] :name sent you :count messages',
+        'request' => ':name would like to chat with you',
+        'group' => '{1} :name wrote in :group|[2,*] :count new messages in :group',
+        'invite' => ':name added you to :group',
+    ],
     'popup' => [
         'eyebrow' => 'Important',
         'read_more' => 'Read more',

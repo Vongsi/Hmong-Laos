@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Like;
+use App\Support\Bell;
 use App\Support\OriginalEntry;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
@@ -29,6 +30,8 @@ class LikeButton extends Component
 
         $like = Like::where('entry_id', $this->entryId)->where('user_id', Auth::id())->first();
         $like ? $like->delete() : Like::create(['entry_id' => $this->entryId, 'user_id' => Auth::id()]);
+        // The bell of whoever shared it (how many, not who).
+        $like ? Bell::unliked($this->entryId, (int) Auth::id()) : Bell::liked($this->entryId, (int) Auth::id());
     }
 
     public function render()

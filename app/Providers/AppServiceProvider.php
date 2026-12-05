@@ -28,6 +28,7 @@ use App\Shop\OnePay;
 use App\Shop\Payments;
 use App\Shop\SellerPayouts;
 use App\Shop\WhatsApp;
+use App\Support\Bell;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
@@ -91,6 +92,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(EntrySaving::class, [SyncCopiesPublished::class, 'saving']);
         Event::listen(EntrySaved::class, [SyncCopiesPublished::class, 'saved']);
         Event::listen(EntrySaving::class, RemindAgainWhenEventMoves::class);
+        // A post, event, story or product deleted for good: its notifications go from the members' bells (App\Support\Bell).
+        Event::listen(EntryDeleted::class, fn (EntryDeleted $event) => Bell::forgetEntry($event->entry->id()));
 
         // Photos in Bard text keep a size and position (app/Bard/PhotoLayout.php). In the control panel,
         // public/vendor/app/js/cp.js and css/cp.css show them and add buttons to change them.

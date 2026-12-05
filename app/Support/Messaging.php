@@ -332,6 +332,11 @@ class Messaging
                 continue;
             }
             self::live(new MessageSent($member->user_id, $conversation->id));
+            Bell::message($member->user_id, $conversation, $from->id, match (true) {
+                $conversation->isGroup() => 'group',
+                ! $member->hasJoined() => 'request',
+                default => 'message',
+            });
             $site = self::siteOf($member->user);
             $name = $from->name ?: __('site.comments.member', [], $site->lang());
             $title = match (true) {
@@ -397,6 +402,7 @@ class Messaging
         }
         if ($conversation->isGroup()) {
             $member->delete();
+            Bell::forgetConversation($user->id, $conversation->id);
             self::changed($conversation, $user->id);
 
             return;
@@ -410,6 +416,7 @@ class Messaging
     {
         ConversationMember::where('conversation_id', $conversation->id)->where('user_id', $user->id)
             ->update(['cleared_id' => $conversation->last_message_id, 'last_read_id' => $conversation->last_message_id]);
+        Bell::forgetConversation($user->id, $conversation->id);
 
         // A declined request stays, so its sender can't simply start a new one.
         $members = ConversationMember::where('conversation_id', $conversation->id)->get();
@@ -482,6 +489,7 @@ class Messaging
     {
         foreach ($people as $person) {
             self::live(new MessageSent($person->id, $group->id));
+            Bell::message($person->id, $group, $by->id, 'invite');
             $site = self::siteOf($person);
             self::push($person, $group, __('site.messages.push_invite', ['name' => $by->name ?: __('site.comments.member', [], $site->lang()), 'group' => $group->name], $site->lang()));
         }
@@ -525,6 +533,7 @@ class Messaging
             return;
         }
         $member->delete();
+        Bell::forgetConversation($user->id, $group->id);
         $joined = ConversationMember::where('conversation_id', $group->id)->whereNotNull('joined_at')->orderBy('joined_at')->orderBy('id')->get();
         if ($joined->isEmpty()) {
             $group->delete();
@@ -673,6 +682,7 @@ class Messaging
         $updated = ConversationMember::where('conversation_id', $conversation->id)->where('user_id', $user->id)
             ->where('last_read_id', '<', $conversation->last_message_id)
             ->update(['last_read_id' => $conversation->last_message_id]);
+        Bell::seenConversation($user->id, $conversation->id);
 
         if ($updated) {
             self::changed($conversation, $user->id);

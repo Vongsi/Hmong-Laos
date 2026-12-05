@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Mail\SubmissionUpdate;
 use App\Models\User;
 use App\Shop\Shop;
+use App\Support\Bell;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Statamic\Events\EntrySaved;
@@ -18,6 +19,7 @@ use Throwable;
  * - The first time a moderator publishes one, its translations are published too (products get Lao and
  *   English drafts when they are sent) and the member gets an email that it is on the website.
  * - When a moderator saves a "Message to the seller" on a draft, the member gets it by email, once per message.
+ * Both also go under the member's bell (App\Support\Bell), members signed in with WhatsApp and no email included.
  * Markers that aren't in the blueprint are kept, because the control panel merges its values into the entry.
  */
 class TrackMemberSubmission
@@ -60,6 +62,9 @@ class TrackMemberSubmission
         }
 
         $member = User::find(((array) $entry->get('submitted_by'))[0] ?? null);
+        if ($member) {
+            Bell::reviewed($member->id, $entry, $what);
+        }
         if (! $member?->email) {
             return;
         }
