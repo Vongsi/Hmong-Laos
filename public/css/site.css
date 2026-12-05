@@ -775,6 +775,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .share-photo-pick:focus-within,.share-photo-pick:hover{border-color:var(--indigo);color:var(--indigo)}
 .share-qa{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;border:0}
 .share-qa-pair{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--surface-2);border-radius:12px}
+/* A member's translation (livewire/partials/share-translate): the original's text above each box. */
+.share-original{margin:0;padding:8px 10px;font-size:14px;font-weight:500;background:var(--surface-2);border-left:3px solid var(--line);border-radius:4px 8px 8px 4px}
+.share-original > span:first-child{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.share-original b{display:block}
+.share-original-answer{display:block;white-space:pre-line}
+.share-qa-pair .share-original{background:var(--surface)}
+.share-original-text{font-size:14px}
+.share-original-text summary{cursor:pointer;font-weight:600;color:var(--indigo)}
+.share-original-text p{margin:6px 0 0}
+.share-translations{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px}
 .field input[type=datetime-local]{min-width:0;width:100%}
 .page-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .page-actions > .btn{margin-left:auto}
