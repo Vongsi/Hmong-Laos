@@ -61,6 +61,8 @@ return [
         ['type' => 'cash_on_hand', 'width' => 100, 'can' => ['edit payments entries']],
         // WhatsApp updates to buyers: link the shop's phone, test, latest messages (app/Widgets/WhatsAppSender.php).
         ['type' => 'whatsapp_sender', 'width' => 100, 'can' => ['edit orders entries']],
+        // Visits to the site, counted on our own server without cookies (app/Widgets/Visits.php): everyone on the team.
+        ['type' => 'visits', 'width' => 100],
     ],
 
     /*

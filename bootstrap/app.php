@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\WhatsAppCallbackController;
+use App\Http\Middleware\CountVisit;
 use App\Http\Middleware\OAuthErrorsToJoinPage;
 use App\Http\Middleware\RememberInvite;
 use App\Http\Middleware\SignInWithMobileNumber;
@@ -24,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Members sign in on the Join page (there is no separate login route).
         $middleware->redirectGuestsTo('/join');
-        $middleware->web(append: [TrackLastSeen::class, OAuthErrorsToJoinPage::class, SignInWithMobileNumber::class, RememberInvite::class]);
+        $middleware->web(append: [TrackLastSeen::class, OAuthErrorsToJoinPage::class, SignInWithMobileNumber::class, RememberInvite::class, CountVisit::class]);
         // The visitor's time zone, which public/js/site.js writes (App\Support\ViewerTime): plain, not encrypted.
         $middleware->encryptCookies(except: ['tz']);
     })

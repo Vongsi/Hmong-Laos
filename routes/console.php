@@ -7,6 +7,7 @@ use App\Shop\Shop;
 use App\Support\Calls;
 use App\Support\EventReminders;
 use App\Support\MarketPrices;
+use App\Support\Visits;
 use App\Support\Weather;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -92,3 +93,10 @@ Schedule::call(fn () => Calls::expireStale())->everyMinute()->name('calls:expire
 
 // BCEL One: picks up payments within a minute even when `onepay:listen` isn't running (or missed one).
 Schedule::command('onepay:listen --once')->everyMinute()->withoutOverlapping()->when(fn () => OnePay::configured());
+
+// Visit counts (App\Support\Visits): forget those older than Visits::KEEP_DAYS days.
+Artisan::command('visits:prune', function () {
+    $this->info('Visit count rows removed: '.Visits::prune());
+})->purpose('Forget visit counts older than about 13 months');
+
+Schedule::command('visits:prune')->dailyAt('03:10')->withoutOverlapping();
