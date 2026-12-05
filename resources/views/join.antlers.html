@@ -8,6 +8,8 @@
             <p class="muted">{{ trans key="site.join.signed_in" :name="current_user:name" }}</p>
         {{ else }}
             <p class="muted">{{ trans key="site.auth.join_body" }}</p>
+            {{# Came with a member's invite link (App\Support\Invites): who invited them. #}}
+            {{ invited_by }}<p class="note invite-note" role="status">{{ trans key="site.invite.invited_you" :name="inviter_name" }}</p>{{ /invited_by }}
         {{ /if }}
     </div>
 

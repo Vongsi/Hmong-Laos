@@ -132,6 +132,8 @@
         </form>
 
         <div class="account-side">
+        @include('livewire.partials.invite-friends')
+
         {{-- Open beside the details on computers, folded on phones. wire:ignore.self keeps it as the member left it
              while Livewire redraws what is inside. --}}
         <details class="join-card account-password" wire:ignore.self x-data x-init="if (window.matchMedia('(min-width: 861px)').matches) $el.open = true">

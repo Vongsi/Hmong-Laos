@@ -9,6 +9,11 @@
         <span>{{ trans key="site.messages.title" }}</span>
         {{ messages_badge }}
     </a>
+    {{# The Invite friends card on My account (App\Support\Invites). #}}
+    <a href="{{ base }}account#invite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg>
+        <span>{{ trans key="site.invite.title" }}</span>
+    </a>
     <a class="menu-out" href="{{ user:logout_url :redirect="site:url" }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
         <span>{{ trans key="site.nav.logout" }}</span>

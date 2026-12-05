@@ -3,8 +3,10 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Mail\PasswordResetLink;
 use App\Support\Career;
 use App\Support\Countries;
+use App\Support\Invites;
 use App\Support\Messaging;
 use App\Support\PlainText;
 use App\Support\ProfilePhoto;
@@ -14,8 +16,10 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Mail;
 use NotificationChannels\WebPush\HasPushSubscriptions;
-use Statamic\Notifications\PasswordReset;
+use Statamic\Auth\Passwords\PasswordReset;
+use Statamic\Facades\Site;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -43,6 +47,9 @@ class User extends Authenticatable
                 }
             }
         });
+
+        // Joining through a member's invite link (any way of joining): who invited them (App\Support\Invites).
+        static::creating(fn (User $user) => Invites::credit($user));
 
         // Their chats go with the account, and they leave their groups (photos included).
         static::deleting(fn (User $user) => Messaging::forgetMember($user));
@@ -74,12 +81,28 @@ class User extends Authenticatable
     }
 
     /**
-     * Statamic's reset email: it links to the site's reset page (or the control panel's). Laravel's default
-     * one needs a `password.reset` route this site doesn't have, so resetting a password used to fail.
+     * The "choose a new password" email (App\Mail\PasswordResetLink). Its link is Statamic's: to the reset page of the
+     * language the member asked from (or the control panel's), with their email so the page fills it in. Laravel's
+     * default one needs a `password.reset` route this site doesn't have. Written in that page's language; from the
+     * control panel, in the member's own.
      */
     public function sendPasswordResetNotification($token): void
     {
-        $this->notify(new PasswordReset($token));
+        $url = PasswordReset::url($token, PasswordReset::BROKER_RESETS);
+        $url .= (str_contains($url, '?') ? '&' : '?').http_build_query(['email' => $this->email]);
+
+        $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $fromPanel = str_starts_with($path, '/'.trim((string) config('statamic.cp.route', 'cp'), '/').'/');
+        $site = (! $fromPanel ? Site::findByUrl($url) : null)
+            ?? ($this->preferred_lang ? Site::get($this->preferred_lang) : null)
+            ?? Site::default();
+        $broker = config('statamic.users.passwords.'.PasswordReset::BROKER_RESETS, 'users');
+
+        Mail::to($this->email)->locale($site->lang())->send(new PasswordResetLink(
+            (string) $this->name,
+            $url,
+            (int) config("auth.passwords.{$broker}.expire", 60),
+        ));
     }
 
     /**
