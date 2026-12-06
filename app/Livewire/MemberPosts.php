@@ -66,6 +66,14 @@ class MemberPosts extends Component
     #[Locked]
     public ?string $editing = null;
 
+    /** The language of the translation being written (mode "translate"); $editing is then the original. */
+    #[Locked]
+    public ?string $translating = null;
+
+    /** What the list says after a translation: "translation_saved" or "translation_removed" (site.contribute). */
+    #[Locked]
+    public ?string $notice = null;
+
     public string $title = '';
 
     public string $summary = '';
@@ -228,7 +236,7 @@ class MemberPosts extends Component
     /** Saves a photo for the text and returns its address for the editor. */
     public function storeTextPhoto(): ?array
     {
-        abort_unless(Auth::check() && $this->mode === 'form' && $this->type !== 'story', 403);
+        abort_unless(Auth::check() && in_array($this->mode, ['form', 'translate'], true) && $this->type !== 'story', 403);
 
         $this->validate(['textPhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192']], $this->messages());
         if (count($this->textUploads) >= self::MAX_TEXT_UPLOADS || ! $this->allowSubmission('share-photo', 60)) {
@@ -348,8 +356,9 @@ class MemberPosts extends Component
             $entry->save();
         }
 
-        // Photos no longer used: the old main photo, photos taken out of the text, uploads not used in it.
-        $used = [$photo, ...RichText::imagePaths(self::bardNodes($data['content'] ?? null))];
+        // Photos no longer used: the old main photo, photos taken out of the text, uploads not used in it (photos
+        // its translations still show stay).
+        $used = [$photo, ...RichText::imagePaths(self::bardNodes($data['content'] ?? null)), ...self::textPhotos($entry, $entry->locale())];
         self::deleteOwnPhotos(array_diff(array_filter([$oldPhoto, ...$oldTextPhotos, ...$this->textUploads]), $used), $folder);
         $this->textUploads = [];
 
@@ -371,16 +380,208 @@ class MemberPosts extends Component
     {
         $entry = $this->ownDraft($id, array_column(self::TYPES, 'collection'));
         $config = self::TYPES[self::typeOf($entry)];
-        $photos = [self::first($entry->get($config['photo'])), ...RichText::imagePaths(self::bardNodes($entry->get('content')))];
+        $photos = [self::first($entry->get($config['photo'])), ...self::textPhotos($entry)];
         self::deleteOwnPhotos($photos, self::photoFolder($config['folder'], Auth::id()));
         self::deleteSubmission($entry);
+    }
+
+    /**
+     * Opens the translation of their draft into another language: the copy made of it in each language when it was
+     * sent (content/collections/*.yaml), which shows the original's text until it has its own (App\Tags\Translation).
+     * The boxes start with the translation so far (empty where the copy still shows the original's); the text starts
+     * as the copy shows it, photos in place, to be written over.
+     */
+    public function translate(string $id, string $site): void
+    {
+        $entry = $this->ownDraft($id, array_column(self::TYPES, 'collection'));
+        abort_unless(in_array($site, self::otherLanguages($entry), true), 404);
+        $type = self::typeOf($entry);
+        $own = $entry->in($site)?->data() ?? collect();
+
+        $this->resetForm();
+        $this->type = $type;
+        $this->editing = $entry->id();
+        $this->translating = $site;
+        $this->title = (string) $own->get('title');
+        $this->summary = (string) $own->get(self::TYPES[$type]['summary']);
+
+        if ($type === 'story') {
+            $this->role = (string) $own->get('person_role');
+            $theirs = collect((array) $own->get('qa'))->keyBy(fn ($row) => (string) ($row['id'] ?? ''));
+            $this->qa = collect((array) $entry->get('qa'))->where('type', 'question_answer')->map(function ($row) use ($theirs) {
+                $copy = $theirs->get((string) ($row['id'] ?? ''));
+                // Rows still as in the original (not translated yet) start empty.
+                $same = ! $copy || (($copy['question'] ?? '') === ($row['question'] ?? '') && ($copy['answer'] ?? '') === ($row['answer'] ?? ''));
+
+                return ['id' => (string) ($row['id'] ?? ''), 'question' => $same ? '' : (string) ($copy['question'] ?? ''), 'answer' => $same ? '' : (string) ($copy['answer'] ?? '')];
+            })->values()->all();
+        } else {
+            $this->body = $this->bodyLoaded = RichText::toHtml($own->get('content') ?? $entry->get('content'));
+            if ($type === 'event') {
+                $this->venue = (string) $own->get('venue');
+                $this->fee = (string) $own->get('entry_fee');
+            }
+        }
+
+        $this->mode = 'translate';
+    }
+
+    /**
+     * Saves the translation into the copy in that language, a draft until the team publishes the original with it
+     * (App\Listeners\SyncCopiesPublished). A box left empty shows the original's text there, as before.
+     */
+    public function saveTranslation(): void
+    {
+        abort_unless($this->mode === 'translate' && $this->translating && $this->editing, 403);
+        $entry = $this->ownDraft($this->editing, [self::TYPES[$this->type]['collection']]);
+        abort_unless(in_array($this->translating, self::otherLanguages($entry), true), 404);
+        $config = self::TYPES[$this->type];
+
+        $this->validate($this->translationRules(), $this->messages());
+        if (! $this->allowSubmission('translate', self::PER_HOUR * 2)) {
+            $this->addError('form', __('site.contribute.too_many'));
+
+            return;
+        }
+
+        $copy = $entry->in($this->translating) ?? $entry->makeLocalization($this->translating)->published(false);
+        $before = RichText::imagePaths(self::bardNodes($copy->get('content')));
+        $values = [
+            'title' => PlainText::line($this->title),
+            $config['summary'] => PlainText::line($this->summary),
+        ] + match ($this->type) {
+            'post' => ['content' => $this->translatedContent($copy)],
+            'event' => [
+                'content' => $this->translatedContent($copy),
+                'venue' => PlainText::line($this->venue),
+                'entry_fee' => PlainText::line($this->fee),
+            ],
+            'story' => ['person_role' => PlainText::line($this->role), 'qa' => $this->translatedRows($entry)],
+        };
+        foreach ($values as $field => $value) {
+            in_array($value, ['', null, []], true) ? $copy->remove($field) : $copy->set($field, $value);
+        }
+        $copy->save();
+
+        $this->dropUnusedPhotos($entry, [...$before, ...$this->textUploads], $copy);
+
+        $kind = ['post' => 'News post', 'event' => 'Event', 'story' => 'Inspiring story'][$this->type];
+        $language = __('site.translation.languages.'.$this->translating, [], 'en');
+        self::tellTeam($copy, "{$kind} translated into {$language} by the member, ready to review", [
+            'Sent by: '.PlainText::line((string) Auth::user()->name),
+            'Translation of: '.$entry->get('title').' ('.__('site.translation.languages.'.$entry->locale(), [], 'en').')',
+        ]);
+
+        $this->resetForm();
+        $this->mode = 'list';
+        $this->notice = 'translation_saved';
+    }
+
+    /** Takes their translation out: the copy shows the original's text again. */
+    public function removeTranslation(): void
+    {
+        abort_unless($this->mode === 'translate' && $this->translating && $this->editing, 403);
+        $entry = $this->ownDraft($this->editing, [self::TYPES[$this->type]['collection']]);
+        $copy = $entry->in($this->translating);
+
+        if ($copy) {
+            $before = RichText::imagePaths(self::bardNodes($copy->get('content')));
+            foreach (self::translatedFields($this->type) as $field) {
+                $copy->remove($field);
+            }
+            $copy->save();
+            $this->dropUnusedPhotos($entry, [...$before, ...$this->textUploads], $copy);
+        }
+
+        $this->resetForm();
+        $this->mode = 'list';
+        $this->notice = 'translation_removed';
+    }
+
+    /** The other languages of the site this entry's collection is in. */
+    private static function otherLanguages(EntryContract $entry): array
+    {
+        return array_values(array_diff($entry->collection()->sites()->all(), [$entry->locale()]));
+    }
+
+    /** The fields a member translates (each a field of the copy). */
+    private static function translatedFields(string $type): array
+    {
+        return ['title', self::TYPES[$type]['summary'], ...match ($type) {
+            'post' => ['content'],
+            'event' => ['content', 'venue', 'entry_fee'],
+            'story' => ['person_role', 'qa'],
+        }];
+    }
+
+    /** Whether the copy in this language has any of the member's translation. */
+    private static function hasTranslation(EntryContract $entry, string $site, string $type): bool
+    {
+        $own = $entry->in($site)?->data();
+
+        return $own && collect(self::translatedFields($type))->contains(fn ($field) => $own->has($field));
+    }
+
+    /** The translated text, as Bard content; untouched, the copy's text stays as it is. */
+    private function translatedContent(EntryContract $copy): mixed
+    {
+        if ($this->body === $this->bodyLoaded) {
+            return $copy->get('content');
+        }
+        $nodes = RichText::toBard($this->body, $this->allowedTextPhotos());
+
+        return RichText::textLength($nodes) === 0 && ! RichText::imagePaths($nodes) ? null : $nodes;
+    }
+
+    /**
+     * The story's questions and answers in this language: the original's rows, with the translated ones in their
+     * place (rows not translated keep the original's text). None translated: null, so the original's show.
+     */
+    private function translatedRows(EntryContract $entry): ?array
+    {
+        $given = collect($this->qa)
+            ->filter(fn ($pair) => is_array($pair) && PlainText::line($pair['question'] ?? '') !== '' && PlainText::lines($pair['answer'] ?? '') !== '')
+            ->keyBy(fn ($pair) => (string) ($pair['id'] ?? ''));
+        if ($given->isEmpty()) {
+            return null;
+        }
+
+        return array_map(function ($row) use ($given) {
+            $pair = ($row['type'] ?? null) === 'question_answer' ? $given->get((string) ($row['id'] ?? '')) : null;
+
+            return $pair ? array_merge($row, ['question' => PlainText::line($pair['question']), 'answer' => PlainText::lines($pair['answer'])]) : $row;
+        }, array_values((array) $entry->get('qa')));
+    }
+
+    /**
+     * Photos in the text of the original and of each translation (asset paths): a translation can show the original's
+     * photos and photos of its own. Leaves out the text in $skip's language.
+     */
+    private static function textPhotos(EntryContract $entry, ?string $skip = null): array
+    {
+        return collect([$entry, ...$entry->descendants()->values()->all()])
+            ->reject(fn ($e) => $e->locale() === $skip)
+            ->flatMap(fn ($e) => RichText::imagePaths(self::bardNodes($e->get('content'))))
+            ->unique()->values()->all();
+    }
+
+    /** Deletes these photos of theirs unless the main photo, the original's text or a translation still shows them. */
+    private function dropUnusedPhotos(EntryContract $entry, array $photos, EntryContract $copy): void
+    {
+        $config = self::TYPES[$this->type];
+        $used = [
+            self::first($entry->get($config['photo'])),
+            ...self::textPhotos($entry, $copy->locale()),
+            ...RichText::imagePaths(self::bardNodes($copy->get('content'))),
+        ];
+        self::deleteOwnPhotos(array_diff(array_filter($photos), array_filter($used)), self::photoFolder($config['folder'], Auth::id()));
+        $this->textUploads = [];
     }
 
     /** All checks at once, so members see every problem in one go. */
     private function rules(): array
     {
-        // Required texts must still say something once HTML is taken out.
-        $filled = fn ($attribute, $value, $fail) => PlainText::line((string) $value) === '' ? $fail(__('site.shop.required')) : null;
+        $filled = self::filled();
 
         $rules = [
             'title' => ['required', 'string', 'max:150', $filled],
@@ -431,6 +632,35 @@ class MemberPosts extends Component
         };
     }
 
+    /** The translation form's checks: the title, and the same limits as the original. */
+    private function translationRules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:150', self::filled()],
+            'summary' => ['nullable', 'string', 'max:500'],
+        ] + match ($this->type) {
+            'post' => ['body' => ['nullable', 'string', 'max:200000', $this->richCheck(10000, false)]],
+            'event' => [
+                'body' => ['nullable', 'string', 'max:200000', $this->richCheck(5000, false)],
+                'venue' => ['nullable', 'string', 'max:200'],
+                'fee' => ['nullable', 'string', 'max:60'],
+            ],
+            'story' => [
+                'role' => ['nullable', 'string', 'max:150'],
+                'qa' => ['array', 'max:'.self::MAX_QUESTIONS],
+                'qa.*' => ['array', fn ($attribute, $value, $fail) => self::halfAnswered($value) ? $fail(__('site.contribute.qa_both')) : null],
+                'qa.*.question' => ['nullable', 'string', 'max:300'],
+                'qa.*.answer' => ['nullable', 'string', 'max:5000'],
+            ],
+        };
+    }
+
+    /** Required texts must still say something once HTML is taken out. */
+    private static function filled(): \Closure
+    {
+        return fn ($attribute, $value, $fail) => PlainText::line((string) $value) === '' ? $fail(__('site.shop.required')) : null;
+    }
+
     /** Checks the rich text box: something written (if required), not too long, not too many photos. */
     private function richCheck(int $max, bool $required): \Closure
     {
@@ -467,10 +697,11 @@ class MemberPosts extends Component
         return RichText::toBard($this->body, $this->allowedTextPhotos());
     }
 
-    /** Photos the text may show: uploaded in this form, or already in the text being changed. */
+    /** Photos the text may show: uploaded in this form, or already in its text or its translations'. */
     private function allowedTextPhotos(): \Closure
     {
-        $saved = $this->editing ? RichText::imagePaths(self::bardNodes(Entry::find($this->editing)?->get('content'))) : [];
+        $original = $this->editing ? Entry::find($this->editing) : null;
+        $saved = $original ? self::textPhotos($original) : [];
         $allowed = [...$this->textUploads, ...$saved];
 
         return fn (string $path) => in_array($path, $allowed, true);
@@ -488,8 +719,8 @@ class MemberPosts extends Component
         if (! $this->textUploads || ! Auth::id()) {
             return;
         }
-        $saved = $this->editing ? RichText::imagePaths(self::bardNodes(Entry::find($this->editing)?->get('content'))) : [];
-        self::deleteOwnPhotos(array_diff($this->textUploads, $saved), self::photoFolder(self::TYPES[$this->type]['folder'], Auth::id()));
+        $original = $this->editing ? Entry::find($this->editing) : null;
+        self::deleteOwnPhotos(array_diff($this->textUploads, $original ? self::textPhotos($original) : []), self::photoFolder(self::TYPES[$this->type]['folder'], Auth::id()));
         $this->textUploads = [];
     }
 
@@ -619,7 +850,7 @@ class MemberPosts extends Component
 
     private function resetForm(): void
     {
-        $this->reset('editing', 'title', 'summary', 'body', 'bodyLoaded', 'textPhoto', 'textUploads', 'province', 'category', 'topic', 'photo', 'keepPhoto', 'starts', 'ends', 'venue', 'mapUrl', 'phone', 'fee', 'rsvp', 'volunteers', 'person', 'role', 'videoUrl', 'qa', 'sent');
+        $this->reset('editing', 'translating', 'notice', 'title', 'summary', 'body', 'bodyLoaded', 'textPhoto', 'textUploads', 'province', 'category', 'topic', 'photo', 'keepPhoto', 'starts', 'ends', 'venue', 'mapUrl', 'phone', 'fee', 'rsvp', 'volunteers', 'person', 'role', 'videoUrl', 'qa', 'sent');
         $this->resetErrorBag();
         $this->reset('pollQuestion', 'pollAnswers', 'pollCloses');
     }
@@ -662,6 +893,12 @@ class MemberPosts extends Component
                 'thumb' => Shop::photoUrl(self::first($entry->get(self::TYPES[$type]['photo'])), 160, 160),
                 'when' => $start?->translatedFormat('j M Y, H:i'),
                 'language' => Site::get($entry->locale())->name(),
+                // Their draft in the other languages: translated by them (or the team) yet or not.
+                'translations' => $entry->published() ? [] : array_map(fn ($site) => [
+                    'site' => $site,
+                    'name' => __('site.translation.languages.'.$site),
+                    'done' => self::hasTranslation($entry, $site, $type),
+                ], self::otherLanguages($entry)),
                 'status' => self::reviewStatus($entry),
                 'note' => $entry->get('review_note'),
                 'url' => $entry->published() ? $entry->url() : null,
@@ -691,6 +928,36 @@ class MemberPosts extends Component
             'joinUrl' => Shop::url($this->site, 'join'),
             'rulesUrl' => Shop::url($this->site, 'rules'),
             'maxQuestions' => self::MAX_QUESTIONS,
+            'original' => $this->mode === 'translate' ? $this->originalTexts() : null,
         ]);
+    }
+
+    /** The original's texts, shown above each box of the translation form, and which languages it is in. */
+    private function originalTexts(): ?array
+    {
+        $entry = $this->editing ? Entry::find($this->editing) : null;
+        if (! $entry || ! $this->translating) {
+            return null;
+        }
+        $config = self::TYPES[$this->type];
+
+        return [
+            'language' => __('site.translation.languages.'.$entry->locale()),
+            'into' => __('site.translation.languages.'.$this->translating),
+            'translated' => self::hasTranslation($entry, $this->translating, $this->type),
+            'title' => (string) $entry->get('title'),
+            'summary' => (string) $entry->get($config['summary']),
+            // The text's paragraphs, as plain text (printed escaped).
+            'body' => array_values(array_filter(array_map(
+                fn ($line) => trim(html_entity_decode($line, ENT_QUOTES | ENT_HTML5)),
+                explode("\n", strip_tags(preg_replace('~</(p|h[1-6]|li|blockquote)>|<br\s*/?>~i', "\n", RichText::toHtml($entry->get('content')))))
+            ), fn ($line) => $line !== '')),
+            'venue' => (string) $entry->get('venue'),
+            'fee' => (string) $entry->get('entry_fee'),
+            'role' => (string) $entry->get('person_role'),
+            'qa' => collect((array) $entry->get('qa'))->where('type', 'question_answer')
+                ->mapWithKeys(fn ($row) => [(string) ($row['id'] ?? '') => ['question' => (string) ($row['question'] ?? ''), 'answer' => (string) ($row['answer'] ?? '')]])
+                ->all(),
+        ];
     }
 }

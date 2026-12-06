@@ -994,6 +994,21 @@ return [
         'link_prompt' => 'Muab link tso rau ntawm no (tso seg kom tshem link):',
         'format_help' => 'Xaiv cov lus, ces nias ib lub pob kom ua ntawv tuab, lub npe, daim ntawv teev los yog link. Nias Duab kom ntxiv duab; nias rau daim duab kom hloov nws qhov loj, qhov chaw, los yog txav nws. Nias Video, los yog muab ib qho link YouTube tso rau ib kab khoob, kom ntxiv tau video.',
         'too_long' => 'Thov sau tsis pub tshaj :max tus ntawv.',
+        // Members translating their draft (App\Livewire\MemberPosts::translate, livewire/partials/share-translate).
+        // Draft wording: to be checked by the team.
+        'translations' => 'Cov lus txhais:',
+        'translate_into' => 'Txhais ua :language',
+        'translate_change' => 'Kho cov lus txhais ua :language',
+        'translate_heading' => 'Txhais ua :language',
+        'translate_help' => 'Sau ua :language thiab, kom ntau tus neeg nyeem tau. Lub npov twg koj tsis sau yuav qhia ua :original. Pab neeg yuav xyuas koj cov lus txhais nrog rau lwm yam.',
+        'original' => 'Cov lus qub (:language)',
+        'original_text' => 'Saib cov ntawv ua :language',
+        'translate_body_help' => 'Cov ntawv pib ua :original: sau ua :language rau saum nws. Cov duab nyob qhov qub.',
+        'translate_save' => 'Khaws cov lus txhais',
+        'translate_remove' => 'Tshem cov lus txhais',
+        'translate_remove_confirm' => 'Tshem koj cov lus txhais ua :language? Nplooj ntawd yuav rov qhia ua :original.',
+        'translation_saved' => 'Khaws cov lus txhais lawm. Pab neeg yuav xyuas nrog rau koj daim ntawv.',
+        'translation_removed' => 'Tshem cov lus txhais lawm.',
     ],
     'sell' => [
         'mine' => 'Kuv cov khoom',
