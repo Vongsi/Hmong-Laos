@@ -1,7 +1,8 @@
 {{# The weather and air quality across Laos (App\Support\Weather), for information, in "Today in Laos" on the home page
-    (partials/today_laos): the province picker, then a row of towns, each with an icon, the temperature now, today's
-    high and low, the chance of rain and the air quality. The main towns, then the visitor's province (chosen in the
-    picker, remembered in their browser, else a member's own; site.js), highlighted. Nothing shows without readings. #}}
+    (partials/today_laos): the province picker (beside the title), then the towns in three columns, each with an icon,
+    the temperature now, today's high and low, the chance of rain and the air quality. The main towns, then the
+    visitor's province (chosen in the picker, remembered in their browser, else a member's own; site.js), highlighted.
+    Nothing shows without readings. #}}
 {{ weather }}
 <div class="today-part today-wx" data-weather data-default="{{ member_place }}">
     <svg class="wx-sprite" aria-hidden="true" focusable="false">

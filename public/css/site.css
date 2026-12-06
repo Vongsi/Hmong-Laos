@@ -1335,29 +1335,30 @@ button.chat-head-text{cursor:pointer}
 .home-next-actions .btn{flex:1 1 auto;text-align:center}
 :lang(lo) .home-next-title{font-weight:700;font-synthesis:none}
 
-/* 2. Today in Laos (partials/today_laos): its title and the weather on the first row; under them the world prices
-   and the fuel prices side by side (partials/market_prices). Each part shows only with data; with none, no strip. */
-.today{margin-top:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;align-items:center;padding:16px 20px}
+/* 2. Today in Laos (partials/today_laos): its title on the first row, with the weather's province picker on the right;
+   under them the towns' weather across the panel, then the world prices and the fuel prices side by side
+   (partials/market_prices). Each part shows only with data; with none, no strip. The weather's own boxes give way
+   (display:contents) so its picker, towns and note sit in this grid. */
+.today{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:16px 20px}
 .today:not(:has(.today-part)){display:none}
-.today-title{font-size:21px;line-height:1.1;max-width:6.5em}
-.today-wx{min-width:0}
+.today-title{font-size:21px;line-height:1.1}
+.today-wx,.wx-row{display:contents}
 .today-note{margin:0;font-size:11px;line-height:1.45;color:var(--ink-2)}
 .today-note a{color:inherit;white-space:nowrap}
-.today-wx .today-note{margin-top:6px}
+.today-wx .today-note{grid-column:1/-1}
 
-/* The weather: the province picker (the Feed's, with a pin), then the towns, on two lines if need be (on phones, a
-   row to scroll sideways); the visitor's province highlighted. */
+/* The weather: the province picker (the Feed's, with a pin), then the towns in three columns (two on smaller screens;
+   on phones, a row to scroll sideways); the visitor's province highlighted. */
 :root{--highlight:#FFF0B3}
 :root[data-theme="dark"]{--highlight:#4A3F12}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--highlight:#4A3F12}}
 .wx-sprite{position:absolute;width:0;height:0;overflow:hidden}
-.wx-row{display:flex;align-items:center;gap:12px;min-width:0}
-.wx-choose{position:relative;flex:none;display:flex;align-items:center}
+.wx-choose{grid-column:2;grid-row:1;position:relative;display:flex;align-items:center}
 .wx-choose[hidden]{display:none}
 .wx-choose svg{position:absolute;left:11px;width:16px;height:16px;color:var(--ink-2);pointer-events:none}
 .prov .wx-pick{max-width:12em;padding-left:32px}
-.wx-list{list-style:none;margin:0;padding:2px 2px 4px;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.wx-place{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:12px;background:var(--surface-2)}
+.wx-list{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wx-place{min-width:0;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:12px;background:var(--surface-2)}
 .wx-place[hidden]{display:none}
 .wx-place.chosen{background:var(--highlight);box-shadow:inset 0 0 0 1.5px var(--sketch)}
 .wx-icon{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-2)}
@@ -1449,6 +1450,9 @@ button.chat-head-text{cursor:pointer}
 .home-perks li:nth-child(2) svg{color:var(--red)}
 .home-perks li:nth-child(3) svg{color:var(--green)}
 
+@media (max-width:1100px){
+  .wx-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:960px){
   .home-main{grid-template-columns:minmax(0,1fr)}
   .home-stories{grid-template-columns:minmax(0,1fr)}
@@ -1470,9 +1474,9 @@ button.chat-head-text{cursor:pointer}
   .home-next-body{padding:12px 14px}
   .home-next-title{font-size:19px}
   .home-next-title a::after{content:"";position:absolute;inset:0}
-  .today{grid-template-columns:minmax(0,1fr);padding:14px}
-  .wx-row{flex-wrap:wrap}
-  .wx-list{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:0 -14px;padding:2px 14px 4px}
+  .today{padding:14px}
+  .wx-list{display:flex;overflow-x:auto;scrollbar-width:thin;margin:0 -14px;padding:2px 14px 4px}
+  .wx-place{flex:none}
   /* One column; the app moves to the end of the page. */
   .home-main,.home-side{display:contents}
   .home-news,.home-events{margin-top:32px}
