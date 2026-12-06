@@ -101,6 +101,11 @@
             </label>
             {{ livewire:cart-count }}
             {{ if logged_in }}
+                {{# The bell: their notifications (App\Support\Bell), with how many are unread #}}
+                <a class="bell-btn" href="{{ base }}account/notifications" title="{{ trans key='site.bell.title' }}" {{ if uri == '/account/notifications' }}aria-current="page"{{ /if }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="sr">{{ trans key="site.bell.title" }}</span>{{ bell_badge }}
+                </a>
                 {{# My account menu: My profile and Sign out (public/js/site.js closes it on a tap elsewhere or Escape) #}}
                 <details class="account-menu">
                     <summary class="btn ghost" {{ if uri | starts_with('/account') }}aria-current="page"{{ /if }} title="{{ trans key='site.nav.account' }}"><svg class="acct-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{{ messages_badge }}<span class="account-label">{{ trans key="site.nav.account" }}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -184,7 +189,7 @@
         <a href="{{ base }}join" {{ if uri | starts_with('/join') }}aria-current="page"{{ /if }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>{{ trans key="site.nav.join" }}</span></a>
     {{ /if }}
 </nav>
-<script src="/js/site.js?v=18"></script>
+<script src="/js/site.js?v=19"></script>
 <script src="/js/app.js?v=3"></script>
 {{ livewire:scripts }}
 {{ if logged_in }}

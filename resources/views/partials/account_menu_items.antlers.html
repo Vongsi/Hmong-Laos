@@ -9,6 +9,12 @@
         <span>{{ trans key="site.messages.title" }}</span>
         {{ messages_badge }}
     </a>
+    {{# The bell's list (App\Support\Bell): replies, likes, the team's answers, new messages. #}}
+    <a href="{{ base }}account/notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span>{{ trans key="site.bell.title" }}</span>
+        {{ bell_badge }}
+    </a>
     {{# What they saved for later (App\Support\Saved). #}}
     <a href="{{ base }}account/saved">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>

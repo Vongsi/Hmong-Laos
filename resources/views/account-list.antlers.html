@@ -1,4 +1,4 @@
-{{# One of My account's full lists (routes/web.php): the member's posts, products, orders, payouts or saved, a page at a time. #}}
+{{# One of My account's full lists (routes/web.php): the member's posts, products, orders, payouts, saved or notifications, a page at a time. #}}
 <section class="account-page">
     <p style="margin:0"><a href="{{ site:url | ensure_right('/') }}account">← {{ trans key="site.auth.back_to_account" }}</a></p>
     <h1 style="font-size:clamp(28px,4.5vw,40px)">{{ title }}</h1>
@@ -9,6 +9,8 @@
             {{ livewire:my-earnings mode="all" }}
         {{ elseif list == 'saved' }}
             {{ livewire:my-saved mode="all" }}
+        {{ elseif list == 'notifications' }}
+            {{ livewire:my-notifications }}
         {{ else }}
             {{ livewire:my-submissions :kind="list" mode="all" }}
         {{ /if }}
