@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Locale;
 use Statamic\Facades\Data;
 use Statamic\Facades\Site;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,10 +18,11 @@ use Throwable;
  * own server instead of Google Analytics (App\Http\Middleware\CountVisit):
  *
  * - every page someone opens adds a view to that page's count for the day (visit_pages);
- * - each visitor is counted once a day (visit_visitors), with the language of their first page and where they came
- *   from. They are known only by a code made from their network address and browser with a secret that changes every
- *   day and is forgotten after two, so the code can't be traced back to them, or matched across days. No cookies, and
- *   no address is kept. A visit is therefore one person on one day.
+ * - each visitor is counted once a day (visit_visitors), with the language of their first page, where they came from,
+ *   and their country (App\Support\IpCountry, looked up on our own server). They are known only by a code made from
+ *   their network address and browser with a secret that changes every day and is forgotten after two, so the code
+ *   can't be traced back to them, or matched across days. No cookies, and no address is kept. A visit is therefore one
+ *   person on one day.
  *
  * Search engines, link previews (Facebook, WhatsApp…), the service worker keeping saved pages, and prefetches aren't
  * counted. Counts are kept for KEEP_DAYS days.
@@ -77,13 +79,17 @@ final class Visits
             ['views' => DB::raw('views + 1')],
         );
 
-        // Their first page today says where they came from.
-        DB::table('visit_visitors')->insertOrIgnore([
+        // Their first page today says where they came from; their country is looked up then only.
+        $visitor = self::visitor($request, $day);
+        $first = DB::table('visit_visitors')->insertOrIgnore([
             'day' => $day,
-            'visitor' => self::visitor($request, $day),
+            'visitor' => $visitor,
             'site' => (Site::findByUrl($request->url()) ?? Site::default())->handle(),
             'source' => self::source($request),
         ]);
+        if ($first && ($country = IpCountry::of($request->ip()))) {
+            DB::table('visit_visitors')->where('day', $day)->where('visitor', $visitor)->update(['country' => $country]);
+        }
     }
 
     /**
@@ -135,7 +141,8 @@ final class Visits
 
     /**
      * For the widget: the last 60 days, day by day (['day', 'visits', 'views']); today, the last 7 and 30 days with the
-     * periods before; and for the last 7 days the most viewed pages, where visitors came from, and their languages.
+     * periods before; and for the last 7 days the most viewed pages, where visitors came from, their languages and
+     * their countries.
      */
     public static function summary(): array
     {
@@ -169,7 +176,41 @@ final class Visits
             'languages' => self::shares(DB::table('visit_visitors')->where('day', '>=', $weekFrom)
                 ->selectRaw('site, count(*) as n')->groupBy('site')->pluck('n', 'site')
                 ->mapWithKeys(fn ($n, $site) => [Site::get($site)?->name() ?? $site => (int) $n])->all()),
+            'countries' => self::shares(DB::table('visit_visitors')->where('day', '>=', $weekFrom)
+                ->selectRaw('country, count(*) as n')->groupBy('country')->pluck('n', 'country')
+                ->mapToGroups(fn ($n, $country) => [self::countryName($country === '' ? null : $country) => (int) $n])->map->sum()->all(), 8),
         ];
+    }
+
+    /**
+     * For everyone, on the home page (App\Tags\VisitStats): visitors today, visits in the last 30 days, and those
+     * visits by country where it is known (two-letter code => visits, most first). Worked out at most every 10 minutes.
+     */
+    public static function publicFigures(): array
+    {
+        return Cache::remember('visits:public', 600, function () {
+            $today = self::today();
+            $from = CarbonImmutable::parse($today)->subDays(29)->toDateString();
+
+            return [
+                'today' => DB::table('visit_visitors')->where('day', $today)->count(),
+                'month' => DB::table('visit_visitors')->where('day', '>=', $from)->count(),
+                'countries' => DB::table('visit_visitors')->where('day', '>=', $from)->whereNotNull('country')->where('country', '!=', '')
+                    ->selectRaw('country, count(*) as n')->groupBy('country')->orderByDesc('n')->orderBy('country')
+                    ->pluck('n', 'country')->map(fn ($n) => (int) $n)->all(),
+            ];
+        });
+    }
+
+    /** A country's name in English (Laos, Thailand…), from its two-letter code. */
+    public static function countryName(?string $code): string
+    {
+        if ($code === null) {
+            return 'Not known';
+        }
+        $name = class_exists(Locale::class) ? Locale::getDisplayRegion('-'.$code, 'en') : '';
+
+        return $name !== '' && $name !== $code ? $name : $code;
     }
 
     /** Forgets counts older than KEEP_DAYS days. Returns how many rows went. */

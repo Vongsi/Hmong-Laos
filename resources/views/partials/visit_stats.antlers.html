@@ -1,0 +1,28 @@
+{{# Visitors, for everyone, at the top of the app card on the home page (App\Tags\VisitStats): visitors today, visits in
+    the last 30 days and how many countries, then the countries most visit from. Hidden until someone has visited. The
+    country list is DB-IP's, which asks to be credited where its countries show. #}}
+{{ visit_stats }}
+{{ if stats_shown }}
+<section class="home-stats" aria-labelledby="stats-title">
+    <h2 id="stats-title" class="h-sm">{{ trans key="site.stats.title" }}</h2>
+    <dl class="stats-figures">
+        <div><dt>{{ trans key="site.stats.today" }}</dt><dd>{{ stats_today }}</dd></div>
+        <div><dt>{{ trans key="site.stats.month" }}</dt><dd>{{ stats_month }}</dd></div>
+        {{ if stats_country_count }}<div><dt>{{ trans key="site.stats.countries" }}</dt><dd>{{ stats_country_count }}</dd></div>{{ /if }}
+    </dl>
+    {{ if stats_countries }}
+    <h3 class="stats-label">{{ trans key="site.stats.from" }}</h3>
+    <ul class="stats-countries">
+        {{ stats_countries }}
+        <li>
+            <span>{{ if other }}{{ trans key="site.stats.others" }}{{ else }}{{ name }}{{ /if }}</span>
+            <b>{{ share }}%</b>
+            <span class="stats-meter" aria-hidden="true"><span style="width:{{ share }}%"></span></span>
+        </li>
+        {{ /stats_countries }}
+    </ul>
+    {{ /if }}
+    <p class="small muted">{{ trans key="site.stats.note" }}{{ if stats_countries }} {{ trans key="site.stats.countries_by" }} <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>.{{ /if }}</p>
+</section>
+{{ /if }}
+{{ /visit_stats }}

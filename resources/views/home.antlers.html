@@ -1,8 +1,8 @@
 {{ base = site:url | ensure_right('/') }}
 {{ partial:home_popup }}
 {{# The home page, in order: the welcome with the next event beside it; "Today in Laos" (weather, world prices, fuel
-    prices); the latest news beside the events after the next one and the app; three Inspire stories; things
-    Hmong families make; and, for visitors, why join. Layout and phone order in site.css (Home page). #}}
+    prices); the latest news beside the events after the next one, the visitors and the app; three Inspire stories;
+    things Hmong families make; and, for visitors, why join. Layout and phone order in site.css (Home page). #}}
 <div class="home">
 
 {{# 1. The welcome: the message and its buttons (for visitors, Join first; for members, the news), with the next
@@ -51,8 +51,9 @@
 {{# 2. Today in Laos: the weather, the world prices and the fuel prices, in one strip. #}}
 {{ partial:today_laos }}
 
-{{# 3. The latest news, the newest biggest, beside the events after the next one and the app. (Each list is named
-    with "as": without results, a collection tag would otherwise show its contents once with the page's own details.) #}}
+{{# 3. The latest news, the newest biggest, beside the events after the next one, and a card with how many visit and
+    the app. (Each list is named with "as": without results, a collection tag would otherwise show its contents once
+    with the page's own details.) #}}
 <div class="home-main">
     <section class="home-news" aria-labelledby="home-latest">
         <div class="sec-head"><h2 id="home-latest">{{ trans key="site.home.latest" }}</h2><a class="link" href="{{ base }}feed">{{ trans key="site.home.open_feed" }}</a></div>
@@ -99,7 +100,11 @@
             </section>
             {{ /if }}
         {{ /collection:events }}
-        {{ partial:app_panel }}
+        {{# One card: how many visit the site (for everyone), then getting the app. #}}
+        <div class="panel home-card">
+            {{ partial:visit_stats }}
+            {{ partial:app_panel }}
+        </div>
     </div>
 </div>
 

@@ -7,6 +7,7 @@ use App\Shop\Shop;
 use App\Support\Bell;
 use App\Support\Calls;
 use App\Support\EventReminders;
+use App\Support\IpCountry;
 use App\Support\LaoStateFuel;
 use App\Support\MarketPrices;
 use App\Support\Visits;
@@ -121,3 +122,19 @@ Artisan::command('visits:prune', function () {
 })->purpose('Forget visit counts older than about 13 months');
 
 Schedule::command('visits:prune')->dailyAt('03:10')->withoutOverlapping();
+
+// The country list for the visit counts (App\Support\IpCountry): DB-IP's free list, new on the 1st of each month. Daily,
+// so a new month's list (or a new server's first) comes within a day; otherwise it checks the date and stops.
+Artisan::command('visits:countries {--force : Download the list again even when it is up to date}', function () {
+    try {
+        $this->info(IpCountry::update((bool) $this->option('force')));
+    } catch (Throwable $e) {
+        $this->error("Could not get DB-IP's country list: {$e->getMessage()}");
+
+        return 1;
+    }
+
+    return 0;
+})->purpose("Download DB-IP's free country list for the visit counts, once a month");
+
+Schedule::command('visits:countries')->dailyAt('09:40')->withoutOverlapping();

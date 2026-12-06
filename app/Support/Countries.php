@@ -25,6 +25,9 @@ class Countries
     /** @var array<string, array<string, string>> */
     private static array $options = [];
 
+    /** @var array<string, string>|null two-letter code => three-letter code */
+    private static ?array $iso3 = null;
+
     /**
      * @return array<string, string> code => name in the site's language, sorted by name
      */
@@ -38,6 +41,16 @@ class Countries
     public static function name(?string $code, string $site): ?string
     {
         return $code ? (self::options($site)[$code] ?? null) : null;
+    }
+
+    /** A country's name in the site's language from its two-letter code (LA, TH…), as the visit counts keep it. */
+    public static function nameOfIso2(string $iso2, string $site): ?string
+    {
+        self::$iso3 ??= collect(Dictionary::find('countries')->optionItems())
+            ->mapWithKeys(fn (Item $item) => [strtoupper((string) $item['iso2']) => $item->value()])->all();
+        $code = self::$iso3[strtoupper($iso2)] ?? null;
+
+        return $code ? self::name($code, $site) : null;
     }
 
     public static function exists(string $code): bool

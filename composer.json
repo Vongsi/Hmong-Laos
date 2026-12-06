@@ -19,6 +19,7 @@
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",
         "marcorieser/statamic-livewire": "^5.3",
+        "maxmind-db/reader": "^1.12",
         "pubnub/pubnub": "^10.1",
         "statamic/cms": "^6.0",
         "statamic/eloquent-driver": "^5.12"

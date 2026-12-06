@@ -1106,4 +1106,15 @@ return [
         'mail_items' => 'Cov nyiaj no yog rau:',
         'mail_link' => 'Saib koj cov nyiaj tau',
     ],
+    // How many visit, for everyone, in the app card on the home page (partials/visit_stats, App\Tags\VisitStats).
+    'stats' => [
+        'title' => 'Cov neeg tuaj saib',
+        'today' => 'hnub no',
+        'month' => 'hauv 30 hnub',
+        'countries' => 'lub teb chaws',
+        'from' => 'Tuaj saib ntawm',
+        'others' => 'Lwm lub teb chaws',
+        'note' => 'Txhua tus neeg tuaj saib suav ib zaug ib hnub, ntawm peb lub server xwb, tsis siv cookies.',
+        'countries_by' => 'Teb chaws:',
+    ],
 ];

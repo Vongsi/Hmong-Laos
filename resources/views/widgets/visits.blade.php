@@ -89,5 +89,20 @@
                 @endforelse
             </ul>
         </div>
+        <div>
+            <h3>Countries, last 7 days</h3>
+            <ul>
+                @forelse ($countries as $country)
+                    <li><span class="name">{{ $country['name'] }}</span><span class="figure">{{ number_format($country['count']) }} <span class="muted">· {{ $country['share'] }}%</span></span><span class="meter" aria-hidden="true"><span style="width:{{ $country['share'] }}%"></span></span></li>
+                @empty
+                    <li><span class="muted">No visits yet.</span></li>
+                @endforelse
+            </ul>
+            @if ($country_list)
+                <p class="note">From the network address, looked up on our own server; the address isn't kept. Country list: <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>, {{ $country_list }}.</p>
+            @else
+                <p class="note">Countries show once the server has downloaded DB-IP's free country list (<code>php artisan visits:countries</code>; it tries every day).</p>
+            @endif
+        </div>
     </div>
 </div>
