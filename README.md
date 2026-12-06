@@ -18,7 +18,7 @@ Everything editors and members create goes to the database. Only the structure s
 
 ## Requirements
 
-- PHP 8.3+ with `pdo_mysql`, `intl`, `gd` or `imagick`, `exif`, `bcmath`
+- PHP 8.6+ with `pdo_mysql`, `intl`, `mbstring`, `gd` or `imagick`, `exif`, `bcmath`
 - Composer 2
 - MySQL 8 or MariaDB 10.6+
 
@@ -43,7 +43,7 @@ composer dev                                       # web server, Reverb and the 
 
 `composer dev` (`php artisan dev`, set up in `AppServiceProvider`) runs the web server, Reverb (live features) and the scheduler (Facebook and phone-notification jobs) together; Ctrl+C stops them. The web server runs with `--no-reload` so it gets the shell's environment, so restart it after changing `.env`.
 
-**On Windows** with the portable PHP and MariaDB in `%USERPROFILE%\.config`, run `./scripts/dev.ps1` instead. It puts PHP 8.4 first on the PATH, sets `OPENSSL_CONF` (needed to send phone notifications), starts MariaDB if it isn't running, applies new migrations and then runs `php artisan dev`. `./scripts/dev.ps1 -Lan` also serves on your Wi-Fi address so you can open the site on a phone; `./scripts/dev.ps1 -StopDatabase` shuts MariaDB down.
+**On Windows** with the portable PHP and MariaDB in `%USERPROFILE%\.config`, run `./scripts/dev.ps1` instead. It puts PHP 8.6 first on the PATH, sets `OPENSSL_CONF` (needed to send phone notifications), starts MariaDB if it isn't running, applies new migrations and then runs `php artisan dev`. `./scripts/dev.ps1 -Lan` also serves on your Wi-Fi address so you can open the site on a phone; `./scripts/dev.ps1 -StopDatabase` shuts MariaDB down.
 
 Site: http://127.0.0.1:8000 (Hmong), `/lo/` (Lao), `/en/` (English). Control panel: http://127.0.0.1:8000/cp. On Windows use `127.0.0.1`, not `localhost`: `localhost` tries IPv6 first and every request waits about 2 seconds. Site URLs in `resources/sites.yaml` are relative, so any address works; absolute links follow `APP_URL`, including https in production.
 
