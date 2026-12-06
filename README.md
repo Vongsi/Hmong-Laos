@@ -167,6 +167,16 @@ They are used in Antlers templates with `{{ livewire:comments :entry-id="id" }}`
 
 **Globals → Home page pop-up** shows an important announcement or event in a pop-up when visitors open the home page. Pick a post, event, interview or product and the pop-up uses its title, photo, summary (and date and venue for events) in each visitor's language, with a button to it; title, message, photo, button text and link can be overridden, and optional first and last days (Laos dates) schedule it. Visitors close it with ×, the Close button, Escape or a click outside; it then stays closed on that device in every language, until the team changes the pop-up. Code: `app/Appearance/HomePopup.php` (what to show), `resources/views/partials/home_popup.antlers.html` (a native `<dialog>`), and the end of `public/js/site.js` (opening and remembering).
 
+## Market prices
+
+The home page's price panel shows fuel prices in Vientiane Capital, then world prices of gold, silver and crude oil (`resources/views/partials/market_prices.antlers.html`).
+- **Fuel** (`app/Support/FuelPrices.php`): the prices for Vientiane Capital come in by themselves. Every hour, `php artisan fuel-prices:check` (`app/Support/LaoStateFuel.php`) reads them from Lao State Fuel, the state fuel company, which publishes the government's prices on [laostatefuel.com](https://laostatefuel.com/en/gas-price.html?province=1). It reads the same plain data their home page's price box shows, so no AI or key is needed.
+  - **Live:** new prices (a newer date than the latest under **Collections → Fuel prices**) go live, linked to Lao State Fuel's page as the source.
+  - **Draft:** if a price doesn't look like kip a litre, or moved more than 40% at once, it waits as a draft and the team is emailed at Shop settings' "Send new orders to" address to check and publish it.
+  - **By hand:** their page sometimes skips a government price change. The Feed team or a Moderator can then add the prices from the announcement: regular petrol, super petrol and diesel in kip a litre, the day they start, and optionally the announcement's link (shown as the source). Entries are never changed or replaced.
+  - **On the home page:** the panel shows the latest prices in effect and each one's change since the prices before (red ▲ up, green ▼ down). Prices entered early show from their day; prices not updated for 60 days disappear.
+- **World prices** (`app/Support/MarketPrices.php`) are fetched every six hours from open data and labelled "World prices".
+
 ## Phone app (installable website)
 
 The site can be installed on a phone's home screen and opens like an app, with no app store needed. Visitors see a "Get … on your phone" box on the home page.
