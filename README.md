@@ -164,18 +164,30 @@ They are used in Antlers templates with `{{ livewire:comments :entry-id="id" }}`
 
 **Globals → Appearance** sets the photo behind every page: a default one, how visible it is (Subtle / Medium / Strong; all three keep text at WCAG AA contrast), and seasonal photos with a first and last day (Laos dates) that replace the default while they run, so a New Year background can be prepared weeks ahead. `app/Appearance/Background.php` picks the photo; the layout serves a 1920×1200 version to wide screens and an 800×1400 portrait crop to phones, both around the photo's focal point. Replacing a photo changes its URL, so phones with the offline cache get the new one.
 
+## Home page
+
+`resources/views/home.antlers.html`, from top to bottom (styles under "Home page" in `public/css/site.css`):
+- **The welcome:** the headline and paragraph from Site settings. Visitors get **Join the community** first; members get the news. Beside it, the **next event** with its photo, **See the event** and **Add to calendar** (its calendar file). Without an upcoming event, the welcome has the row to itself.
+- **Today in Laos** (`partials/today_laos`): the weather in the main towns and the visitor's chosen province (`partials/weather`), then world prices beside the fuel prices in Vientiane Capital (`partials/market_prices`, see Market prices). A part without data is left out.
+- **Latest from the community:** the newest post across the top with its summary, the next two smaller. Beside them, the **upcoming events** after the next one, and the "Get … on your phone" box.
+- **Inspire:** the featured interview, with the person's name and role.
+- **Products** marked "Show on the home page" (four).
+- **Be part of Daim Av Hlub:** for visitors only, the Join and Sign in buttons and what members can do.
+
+On phones it is one column: the next event is one line to tap under the welcome, the towns' weather scrolls sideways, and the phone-app box moves to the end.
+
 ## Home page pop-up
 
 **Globals → Home page pop-up** shows an important announcement or event in a pop-up when visitors open the home page. Pick a post, event, interview or product and the pop-up uses its title, photo, summary (and date and venue for events) in each visitor's language, with a button to it; title, message, photo, button text and link can be overridden, and optional first and last days (Laos dates) schedule it. Visitors close it with ×, the Close button, Escape or a click outside; it then stays closed on that device in every language, until the team changes the pop-up. Code: `app/Appearance/HomePopup.php` (what to show), `resources/views/partials/home_popup.antlers.html` (a native `<dialog>`), and the end of `public/js/site.js` (opening and remembering).
 
 ## Market prices
 
-The home page's price panel shows fuel prices in Vientiane Capital, then world prices of gold, silver and crude oil (`resources/views/partials/market_prices.antlers.html`).
+"Today in Laos" on the home page shows world prices of gold, silver and crude oil beside fuel prices in Vientiane Capital (`resources/views/partials/market_prices.antlers.html`).
 - **Fuel** (`app/Support/FuelPrices.php`): the prices for Vientiane Capital come in by themselves. Every hour, `php artisan fuel-prices:check` (`app/Support/LaoStateFuel.php`) reads them from Lao State Fuel, the state fuel company, which publishes the government's prices on [laostatefuel.com](https://laostatefuel.com/en/gas-price.html?province=1). It reads the same plain data their home page's price box shows, so no AI or key is needed.
   - **Live:** new prices (a newer date than the latest under **Collections → Fuel prices**) go live, linked to Lao State Fuel's page as the source.
   - **Draft:** if a price doesn't look like kip a litre, or moved more than 40% at once, it waits as a draft and the team is emailed at Shop settings' "Send new orders to" address to check and publish it.
   - **By hand:** their page sometimes skips a government price change. The Feed team or a Moderator can then add the prices from the announcement: regular petrol, super petrol and diesel in kip a litre, the day they start, and optionally the announcement's link (shown as the source). Entries are never changed or replaced.
-  - **On the home page:** the panel shows the latest prices in effect and each one's change since the prices before (red ▲ up, green ▼ down). Prices entered early show from their day; prices not updated for 60 days disappear.
+  - **On the home page:** it shows the latest prices in effect and each one's change since the prices before (red ▲ up, green ▼ down). Prices entered early show from their day; prices not updated for 60 days disappear.
 - **World prices** (`app/Support/MarketPrices.php`) are fetched every six hours from open data and labelled "World prices".
 
 ## Phone app (installable website)

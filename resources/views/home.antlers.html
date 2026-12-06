@@ -1,74 +1,161 @@
 {{ base = site:url | ensure_right('/') }}
 {{ partial:home_popup }}
-<section class="hero">
+{{# The home page, in order: the welcome with the next event beside it; "Today in Laos" (weather, world prices, fuel
+    prices); the latest news beside the events after the next one and the app; the featured Inspire story; things
+    Hmong families make; and, for visitors, why join. Layout and phone order in site.css (Home page). #}}
+<div class="home">
+
+{{# 1. The welcome: the message and its buttons (for visitors, Join first; for members, the news), with the next
+    event beside it. Without an upcoming event, the welcome has the row to itself. #}}
+<section class="hero home-hero" aria-labelledby="home-title">
     <div class="hero-copy">
         <span class="eyebrow">{{ trans key="site.hero.eyebrow" }}</span>
-        {{ if settings:home_title }}<h1>{{ settings:home_title | sanitize }}</h1>{{ /if }}
+        <h1 id="home-title">{{ if settings:home_title }}{{ settings:home_title | sanitize }}{{ else }}{{ trans key="site.brand" }}{{ /if }}</h1>
         {{ if settings:home_text }}<p>{{ settings:home_text | sanitize }}</p>{{ /if }}
         <div class="hero-ctas">
-            <a class="btn green" href="{{ base }}feed">{{ trans key="site.hero.cta_feed" }}</a>
-            <a class="btn ghost" href="{{ base }}events">{{ trans key="site.hero.cta_events" }}</a>
+            {{ if logged_in }}
+                <a class="btn green" href="{{ base }}feed">{{ trans key="site.hero.cta_feed" }}</a>
+                <a class="btn ghost" href="{{ base }}events">{{ trans key="site.hero.cta_events" }}</a>
+            {{ else }}
+                <a class="btn green" href="{{ base }}join">{{ trans key="site.home.cta_join" }}</a>
+                <a class="btn ghost" href="{{ base }}feed">{{ trans key="site.hero.cta_feed" }}</a>
+            {{ /if }}
         </div>
+        {{ unless logged_in }}<p class="home-note">{{ trans key="site.home.free_to_join" }}</p>{{ /unless }}
     </div>
-    {{# Beside the welcome, for members' information: the world market prices, then the weather across Laos (the events
-        are listed just below). #}}
-    <div class="hero-side">
-        {{ partial:market_prices }}
-        {{ partial:weather }}
-    </div>
+
+    {{ collection:events limit="1" start_date:is_after="now" as="next_event" }}
+    {{ next_event }}
+    <article class="panel home-next" aria-labelledby="home-next-title">
+        <span class="home-next-photo" aria-hidden="true">
+            {{ if cover }}{{ cover }}<img src="{{ glide:url width='720' height='300' fit='crop_focal' }}" alt="" loading="lazy">{{ /cover }}{{ else }}<span class="ph a"></span>{{ /if }}
+        </span>
+        <div class="home-next-body">
+            <div class="evt">
+                <div class="date"><span>{{ start_date format="M" }}</span><b>{{ start_date format="d" }}</b></div>
+                <div class="stack" style="gap:4px">
+                    <span class="eyebrow">{{ trans key="site.home.next_event" }}</span>
+                    <h2 id="home-next-title" class="home-next-title"><a href="{{ url }}">{{ title }}</a></h2>
+                    <p class="muted small"><time datetime="{{ start_date format='c' }}" data-time="short">{{ start_date format="D H:i" }}</time>{{ if venue }} · {{ venue }}{{ /if }}{{ provinces }} · {{ title }}{{ /provinces }}</p>
+                </div>
+            </div>
+            <div class="home-next-actions">
+                <a class="btn" href="{{ url }}">{{ trans key="site.home.event_details" }}</a>
+                {{ event_calendar :event="id" }}{{ if calendar_upcoming }}<a class="btn ghost" href="{{ calendar_file }}" rel="nofollow">{{ trans key="site.events.add_to_calendar" }}</a>{{ /if }}{{ /event_calendar }}
+            </div>
+        </div>
+    </article>
+    {{ /next_event }}
+    {{ /collection:events }}
 </section>
 
-<section class="sec">
-    <div class="sec-head"><h2>{{ trans key="site.home.upcoming" }}</h2><a class="link" href="{{ base }}events">{{ trans key="site.home.all_events" }}</a></div>
-    <div class="grid3">
-        {{ collection:events limit="3" start_date:is_after="now" }}
-            {{ partial:event_card }}
+{{# 2. Today in Laos: the weather, the world prices and the fuel prices, in one strip. #}}
+{{ partial:today_laos }}
+
+{{# 3. The latest news, the newest biggest, beside the events after the next one and the app. (Each list is named
+    with "as": without results, a collection tag would otherwise show its contents once with the page's own details.) #}}
+<div class="home-main">
+    <section class="home-news" aria-labelledby="home-latest">
+        <div class="sec-head"><h2 id="home-latest">{{ trans key="site.home.latest" }}</h2><a class="link" href="{{ base }}feed">{{ trans key="site.home.open_feed" }}</a></div>
+        <div class="home-posts">
+            {{ collection:posts limit="3" as="latest_posts" }}
+                {{ latest_posts }}
+                <a class="card home-post{{ if first }} home-lead{{ /if }}" href="{{ url }}">
+                    {{# The photo, else the first YouTube video's picture, else a pattern; ▶ on it when the post has a video. #}}
+                    {{ video_player:first }}
+                    {{ if image }}<span class="media{{ if video_any }} has-video{{ /if }}">{{ image }}<img class="cover" src="{{ glide:url width='720' height='450' fit='crop_focal' }}" alt="{{ alt ?? '' }}" loading="lazy">{{ /image }}</span>
+                    {{ elseif video_youtube }}<span class="media has-video"><img class="cover" src="{{ video_thumb }}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+                    {{ else }}<span class="media"><span class="ph cover {{ if first }}c{{ else }}b{{ /if }}"></span></span>{{ /if }}
+                    {{ /video_player:first }}
+                    <span class="home-post-text">
+                        {{ categories }}<span class="tag {{ slug }}">{{ title }}</span>{{ /categories }}
+                        <h3>{{ title }}</h3>
+                        {{ if first && excerpt }}<span class="muted home-excerpt">{{ excerpt | sanitize }}</span>{{ /if }}
+                        <span class="muted small">{{ date format="j M Y" }}{{ provinces }} · {{ title }}{{ /provinces }}</span>
+                    </span>
+                </a>
+                {{ /latest_posts }}
+            {{ /collection:posts }}
+        </div>
+    </section>
+
+    <div class="home-side">
+        {{ collection:events limit="3" offset="1" start_date:is_after="now" as="more_events" }}
+            {{ if more_events }}
+            <section class="panel home-events" aria-labelledby="home-upcoming">
+                <div class="sec-head"><h2 id="home-upcoming" class="h-sm">{{ trans key="site.home.upcoming" }}</h2><a class="link" href="{{ base }}events">{{ trans key="site.home.all_events" }}</a></div>
+                <ul>
+                    {{ more_events }}
+                    <li>
+                        <a class="evt" href="{{ url }}">
+                            <span class="date"><span>{{ start_date format="M" }}</span><b>{{ start_date format="d" }}</b></span>
+                            <span class="stack" style="gap:2px">
+                                <b>{{ title }}{{ video_player:first }}{{ if video_any }} <span class="video-mark" title="{{ trans key='site.video.mark' }}" aria-label="{{ trans key='site.video.mark' }}">▶</span>{{ /if }}{{ /video_player:first }}</b>
+                                <span class="muted small"><time datetime="{{ start_date format='c' }}" data-time="short">{{ start_date format="D H:i" }}</time>{{ if venue }} · {{ venue }}{{ /if }}</span>
+                            </span>
+                        </a>
+                    </li>
+                    {{ /more_events }}
+                </ul>
+            </section>
+            {{ /if }}
         {{ /collection:events }}
+        {{ partial:app_panel }}
     </div>
+</div>
+
+{{# 4. Inspire: the featured interview, given room. #}}
+{{ collection:interviews limit="1" featured:is="true" as="featured_story" }}
+{{ featured_story }}
+<section class="sec" aria-labelledby="home-inspire">
+    <div class="sec-head"><h2 id="home-inspire">{{ trans key="site.home.inspire" }}</h2><a class="link" href="{{ base }}inspire">{{ trans key="site.home.all_interviews" }}</a></div>
+    <a class="feature home-feature" href="{{ url }}">
+        <div class="portrait p1{{ video_player:first }}{{ if video_any }} has-video{{ /if }}{{ /video_player:first }}">{{ portrait }}<img src="{{ glide:url width='560' height='700' fit='crop_focal' }}" alt="{{ alt ?? '' }}">{{ /portrait }}</div>
+        <div class="stack">
+            {{ if topics }}<span class="row-wrap">{{ topics }}<span class="tag">{{ title }}</span>{{ /topics }}</span>{{ /if }}
+            <h3>{{ title }}</h3>
+            {{ if intro }}<p class="muted">{{ intro }}</p>{{ /if }}
+            {{ if person_name }}<p><b>{{ person_name }}</b>{{ if person_role }} <span class="muted">· {{ person_role }}</span>{{ /if }}</p>{{ /if }}
+            <span class="btn">{{ trans key="site.home.read_story" }}</span>
+        </div>
+    </a>
 </section>
+{{ /featured_story }}
+{{ /collection:interviews }}
 
-{{ partial:app_panel }}
-
-<section class="sec">
-    <div class="sec-head"><h2>{{ trans key="site.home.latest" }}</h2><a class="link" href="{{ base }}feed">{{ trans key="site.home.open_feed" }}</a></div>
-    <div class="grid3">
-        {{ collection:posts limit="3" }}
-            <a class="card" href="{{ url }}">
-                {{# The photo, else the first YouTube video's picture, else a pattern; ▶ on it when the post has a video. #}}
-                {{ video_player:first }}
-                {{ if image }}<span class="media{{ if video_any }} has-video{{ /if }}">{{ image }}<img class="cover" src="{{ glide:url width='600' height='375' fit='crop_focal' }}" alt="{{ alt ?? '' }}" loading="lazy">{{ /image }}</span>
-                {{ elseif video_youtube }}<span class="media has-video"><img class="cover" src="{{ video_thumb }}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
-                {{ else }}<div class="ph b"></div>{{ /if }}
-                {{ /video_player:first }}
-                {{ categories }}<span class="tag {{ slug }}">{{ title }}</span>{{ /categories }}
-                <h3>{{ title }}</h3>
-                <p class="muted">{{ date format="j M Y" }}{{ provinces }} · {{ title }}{{ /provinces }}</p>
-            </a>
-        {{ /collection:posts }}
-    </div>
-</section>
-
+{{# 5. Things Hmong families make. #}}
 {{ collection:products limit="4" featured:is="true" as="products" }}
     {{ if products }}
-    <section class="sec">
-        <div class="sec-head"><h2>{{ trans key="site.shop.home_title" }}</h2><a class="link" href="{{ base }}products">{{ trans key="site.shop.all_products" }}</a></div>
-        <div class="product-grid">
+    <section class="sec" aria-labelledby="home-shop">
+        <div class="sec-head">
+            <div class="stack" style="gap:4px"><h2 id="home-shop">{{ trans key="site.shop.home_title" }}</h2><p class="muted">{{ trans key="site.shop.intro" }}</p></div>
+            <a class="link" href="{{ base }}products">{{ trans key="site.shop.all_products" }}</a>
+        </div>
+        <div class="product-grid home-products">
             {{ products }}{{ partial:product_card }}{{ /products }}
         </div>
     </section>
     {{ /if }}
 {{ /collection:products }}
 
-{{ collection:interviews limit="1" featured:is="true" }}
-<section class="sec">
-    <div class="sec-head"><h2>{{ trans key="site.home.inspire" }}</h2><a class="link" href="{{ base }}inspire">{{ trans key="site.home.all_interviews" }}</a></div>
-    <a class="feature" href="{{ url }}" style="text-decoration:none;color:inherit">
-        <div class="portrait p1{{ video_player:first }}{{ if video_any }} has-video{{ /if }}{{ /video_player:first }}">{{ portrait }}<img src="{{ glide:url width='520' height='650' fit='crop_focal' }}" alt="{{ alt ?? '' }}">{{ /portrait }}</div>
-        <div class="stack" style="gap:8px">
-            {{ topics }}<span class="tag">{{ title }}</span>{{ /topics }}
-            <h3 style="font-size:22px">{{ title }}</h3>
-            {{ if intro }}<p class="muted">{{ intro }}</p>{{ /if }}
+{{# 6. Why join, for visitors who aren't signed in. #}}
+{{ unless logged_in }}
+<section class="sec panel home-join" aria-labelledby="home-join-title">
+    <div class="stack">
+        {{ brand_name = 'site.brand' | trans }}
+        <h2 id="home-join-title">{{ trans key="site.home.join_title" :brand="brand_name" }}</h2>
+        <p class="muted">{{ trans key="site.home.join_body" }}</p>
+        <div class="hero-ctas">
+            <a class="btn green" href="{{ base }}join">{{ trans key="site.home.cta_join" }}</a>
+            <a class="btn ghost" href="{{ base }}join">{{ trans key="site.auth.sign_in" }}</a>
         </div>
-    </a>
+    </div>
+    <ul class="home-perks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>{{ trans key="site.home.perk_messages" }}</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{{ trans key="site.home.perk_events" }}</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>{{ trans key="site.home.perk_sell" }}</li>
+    </ul>
 </section>
-{{ /collection:interviews }}
+{{ /unless }}
+
+</div>
