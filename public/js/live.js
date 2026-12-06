@@ -242,8 +242,26 @@
     if (chat) { chat.lastSent = 0; chat.channel.whisper('stopped', { id: cfg.userId }); }
   });
 
+  // Polls (App\Livewire\Poll): a vote anywhere redraws that poll's results on every open page showing it, after a
+  // moment (a few votes together are one redraw, and the pages don't all ask at the same instant).
+  var polls = {};
+  function watchPolls() {
+    document.querySelectorAll('[data-poll]').forEach(function (box) {
+      var id = box.getAttribute('data-poll');
+      if (!id || polls[id]) return;
+      var wait = null;
+      polls[id] = echo.channel('polls.' + id).listen('.poll.updated', function () {
+        clearTimeout(wait);
+        wait = setTimeout(function () {
+          if (window.Livewire) window.Livewire.dispatch('poll-updated', { entry: id });
+        }, 300 + Math.random() * 900);
+      });
+    });
+  }
+
   function init() {
     soundSwitches();
+    watchPolls();
     document.querySelectorAll('[data-live-comments]').forEach(function (box) {
       if (box.dataset.liveReady) return;
       box.dataset.liveReady = '1';
