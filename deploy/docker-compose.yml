@@ -9,6 +9,9 @@ x-site: &site
   # These win over the same keys in the site's .env, so the database password lives in deploy/.env only.
   environment:
     SERVER_NAME: ${SERVER_NAME}
+    # Only to test on a phone over Wi-Fi (deploy/Caddyfile): leave both out on the live site.
+    SERVER_ALIASES: ${SERVER_ALIASES:-}
+    DEFAULT_SNI: ${DEFAULT_SNI:-localhost}
     ACME_EMAIL: ${ACME_EMAIL}
     DB_CONNECTION: mysql
     DB_HOST: mariadb

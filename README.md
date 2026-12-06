@@ -47,6 +47,23 @@ composer dev                                       # web server, Reverb and the 
 
 Site: http://127.0.0.1:8000 (Hmong), `/lo/` (Lao), `/en/` (English). Control panel: http://127.0.0.1:8000/cp. On Windows use `127.0.0.1`, not `localhost`: `localhost` tries IPv6 first and every request waits about 2 seconds. Site URLs in `resources/sites.yaml` are relative, so any address works; absolute links follow `APP_URL`, including https in production.
 
+### Testing on a phone
+
+`./scripts/dev.ps1 -Lan` is plain http, which is enough to look around. Phones only allow calls, voice messages, notifications and installing the app on a secure (https) address. For those, run the site's Docker setup (`deploy/docker-compose.yml`) on your computer, as on the server, with `SERVER_NAME=localhost:8443` and these settings:
+
+- Next to `SERVER_NAME`: `SERVER_ALIASES=192.168.1.3:8443` and `DEFAULT_SNI=192.168.1.3`, with your computer's Wi-Fi address (`ipconfig`). The web server then answers on that address too, with a certificate from its own test certificate authority (`deploy/Caddyfile`).
+- In the site's `.env`: `REVERB_BROWSER_HOST=` (empty), so live features connect to whichever address the page was opened at.
+- Windows Firewall must let the phone in on port 8443 for your Wi-Fi network.
+
+Then make the phone trust that test certificate authority. Copy it from the running site with `docker exec <app container> cat /data/caddy/pki/authorities/local/root.crt > test-ca.crt` and send the file to the phone (cable, Google Drive, or email it to yourself).
+
+- **Android** (names differ a little between phone makers): Settings → Security and privacy → More security settings → Encryption and credentials → Install a certificate → CA certificate → Install anyway → choose the file.
+- **iPhone:** open the file, then Settings → General → VPN and Device Management → install the profile. Then Settings → General → About → Certificate Trust Settings → turn on "Caddy Local Authority". Notifications work in the app added to the Home Screen.
+
+Open `https://192.168.1.3:8443` on the phone. Links in notifications open on the phone's address, even when someone on the computer (`localhost`) sent them.
+
+**Remove the certificate from the phone when you're done testing** (Android: Encryption and credentials → User credentials; iPhone: VPN and Device Management → Remove Profile). Its key stays on your computer, and anyone who got hold of it could make that phone trust a fake website. If the Wi-Fi gives your computer a new address, change the two settings and restart the app container; the certificate for the new address is made by itself.
+
 Emails (orders, password resets) are written to `storage/logs/laravel.log` while `MAIL_MAILER=log`; set real mail settings in production.
 
 ## Members and sign-in

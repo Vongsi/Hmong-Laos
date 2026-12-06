@@ -44,8 +44,10 @@ return [
                 'useTLS' => env('REVERB_INTERNAL_SCHEME', env('REVERB_SCHEME', 'https')) === 'https',
             ],
             // Where browsers connect (public/js/live.js, through window.HL_LIVE in layout.antlers.html).
+            // REVERB_BROWSER_HOST set but empty: to the address the page came from, wherever that is (the test site
+            // opened on a phone over Wi-Fi, deploy/README.md), with that page's port and https or not.
             'browser' => [
-                'host' => env('REVERB_HOST'),
+                'host' => env('REVERB_BROWSER_HOST', env('REVERB_HOST')),
                 'port' => env('REVERB_PORT', 443),
                 'scheme' => env('REVERB_SCHEME', 'https'),
             ],

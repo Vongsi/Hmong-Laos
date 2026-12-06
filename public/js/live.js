@@ -9,13 +9,17 @@
     return;
   }
 
+  // No host given (config/broadcasting.php): Reverb is behind the address this page came from.
+  var here = !cfg.host;
+  var tls = here ? location.protocol === 'https:' : cfg.scheme === 'https';
+  var port = Number(here ? location.port : cfg.port) || (tls ? 443 : 80);
   var echo = new EchoClass({
     broadcaster: 'reverb',
     key: cfg.key,
-    wsHost: cfg.host,
-    wsPort: cfg.port,
-    wssPort: cfg.port,
-    forceTLS: cfg.scheme === 'https',
+    wsHost: here ? location.hostname : cfg.host,
+    wsPort: port,
+    wssPort: port,
+    forceTLS: tls,
     enabledTransports: ['ws', 'wss'],
     auth: { headers: { 'X-CSRF-TOKEN': cfg.csrf } }
   });
