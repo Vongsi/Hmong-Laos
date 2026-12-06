@@ -177,7 +177,6 @@ p{margin:0}
 .date b{display:block;font-family:var(--display);font-size:26px;line-height:1}
 .date span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--red);font-weight:700}
 
-.culture{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .cult{border-radius:14px;padding:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .cult h3{font-size:18px}
 .cult .hm{font-weight:700;color:var(--red);font-size:13px}
@@ -367,7 +366,6 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
 @media (max-width:860px){
   .hero,.feed-layout,.evt-layout{grid-template-columns:1fr}
   .grid3{grid-template-columns:1fr 1fr}
-  .culture{grid-template-columns:1fr 1fr}
   .phase,.feat{grid-template-columns:1fr}
 }
 /* When the header doesn't fit on one row (measured in layout.antlers.html), it first tightens up: the tagline goes
@@ -1313,83 +1311,179 @@ button.chat-head-text{cursor:pointer}
 .product-meta{padding:12px 4px 4px}
 @media (max-width:640px){.product-card{padding:8px}.product-meta{padding:10px 2px 2px}}
 
-/* Home page: the welcome and its side column (world prices, then the weather) start level at the top; with neither
-   (none fetched yet), the welcome has the row to itself. */
-.hero{align-items:start}
-.hero:not(:has(.hero-side .panel)){grid-template-columns:minmax(0,1fr)}
-.hero-side{display:flex;flex-direction:column;gap:10px;min-width:0}
-.hero-side:not(:has(.panel)){display:none}
+/* ---------- Home page (resources/views/home.antlers.html) ----------
+   In order: the welcome with the next event beside it; "Today in Laos" (the weather, world prices and fuel prices);
+   the latest news beside the next events and the app; the featured Inspire story; products; and, for visitors, why
+   join. In the site's own colours and hand-drawn style (the cards and panels above). On phones everything is one
+   column, with the next event as one line to tap under the welcome and the app at the end. */
+.home{display:flex;flex-direction:column}
 
-/* The side column's two small panels, for information only: small type, little padding. With a mouse, hovering one
-   lifts it off its ink shadow like the cards below (they aren't links, so pressing does nothing). */
-.market,.wx{gap:5px;padding:8px 12px;transition:transform .18s ease,box-shadow .18s ease}
-@media (hover:hover){.market:hover,.wx:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--sketch)}}
-@media (prefers-reduced-motion:reduce){.market,.wx{transform:none!important}}
-.market h2,.wx h2{font-size:13.5px}
-.market-top,.wx-top{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
-.market-foot,.wx-foot{margin:0;border-top:1px solid var(--line);padding-top:5px;font-size:9.5px;line-height:1.45;color:var(--ink-2)}
-.market-foot a,.wx-foot a{color:inherit;white-space:nowrap}
+/* 1. The welcome and the next event (a panel: its photo, the date and title, and its buttons). Without an upcoming
+   event, the welcome has the row to itself. */
+.home-hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+.home-hero:not(:has(.home-next)){grid-template-columns:minmax(0,1fr)}
+.hero-copy .home-note{font-size:13.5px}
+.home-next{gap:0;padding:0;overflow:hidden;min-width:0}
+.home-next-photo{position:relative;display:block;height:150px;border-bottom:2px solid var(--sketch);background:var(--surface-2)}
+.home-next-photo img{position:absolute;inset:0;width:100%;height:100%;padding:0;border-radius:0;aspect-ratio:auto;object-fit:cover}
+.home-next-body{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px}
+.home-next .evt{grid-template-columns:56px minmax(0,1fr)}
+.home-next-title{font-family:var(--hand);font-size:22px;font-weight:400;letter-spacing:.02em;line-height:1.2}
+.home-next-title a{color:inherit;text-decoration:none}
+.home-next-title a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.home-next-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-next-actions .btn{flex:1 1 auto;text-align:center}
+:lang(lo) .home-next-title{font-weight:700;font-synthesis:none}
 
-/* World prices (partials/market_prices). Its heading carries a marker-yellow "World prices only" note; then, for
-   each kind, a date line and one row a price: a coloured dot and the name, the main price, and a second price in
-   smaller type (a column of its own, so both groups line up). */
+/* 2. Today in Laos (partials/today_laos): its title and the weather on the first row; under them the world prices
+   and the fuel prices side by side (partials/market_prices). Each part shows only with data; with none, no strip. */
+.today{margin-top:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;align-items:center;padding:16px 20px}
+.today:not(:has(.today-part)){display:none}
+.today-title{font-size:21px;line-height:1.1;max-width:6.5em}
+.today-wx{min-width:0}
+.today-note{margin:0;font-size:11px;line-height:1.45;color:var(--ink-2)}
+.today-note a{color:inherit;white-space:nowrap}
+.today-wx .today-note{margin-top:6px}
+
+/* The weather: the province picker (the Feed's, with a pin), then the towns, on two lines if need be (on phones, a
+   row to scroll sideways); the visitor's province highlighted. */
 :root{--highlight:#FFF0B3}
 :root[data-theme="dark"]{--highlight:#4A3F12}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--highlight:#4A3F12}}
-.world-only{display:inline-flex;align-items:center;gap:4px;margin:0;padding:0 7px;font-size:10px;line-height:1.35;color:var(--ink);background:var(--highlight);border:1.5px solid var(--sketch);border-radius:var(--wobble-pill);box-shadow:1.5px 1.5px 0 var(--sketch)}
-.world-only svg{width:10px;height:10px;flex:none}
-.world-only b{font-family:var(--hand);font-size:11px;font-weight:400;letter-spacing:.02em;text-transform:uppercase}
-:lang(lo) .world-only b{font-weight:700;font-synthesis:none}
-.market-group{display:flex;flex-direction:column;gap:1px;border-top:1px solid var(--line);padding-top:5px}
-.market h3{font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
-.market-list{display:flex;flex-direction:column;gap:1px;margin:0}
-.market-item{display:grid;grid-template-columns:minmax(0,1fr) auto 7em;gap:0 8px;align-items:baseline;font-variant-numeric:tabular-nums}
-.market-item dt{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700}
-.market-item dt::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--dot);border:1.5px solid var(--sketch)}
-.market-item.gold{--dot:#E5B83B}
-.market-item.silver{--dot:#C9CED6}
-.market-item.brent{--dot:#3B3F46}
-.market-item.wti{--dot:#9A6A3A}
-.market-item.regular{--dot:#3D7DD8}
-.market-item.super{--dot:#D2497C}
-.market-item.diesel{--dot:#5A5F69}
-/* Fuel in Vientiane Capital: the change since the prices before, red when it went up and green when it went down. */
-.market-item dd.change{font-weight:700;color:var(--ink-2)}
-.market-item dd.change.up{color:var(--red)}
-.market-item dd.change.down{color:var(--green)}
-/* "World prices", between the fuel prices and the world ones. */
-.market-world{align-self:flex-start;margin-top:3px}
-.market-item dd{margin:0;text-align:right;white-space:nowrap;font-size:10px;color:var(--ink-2)}
-.market-item dd b{font-size:12px;color:var(--ink)}
-.market-item dd.more{font-size:9.5px}
-/* Narrow phones: the second price goes under the main one. */
-@media (max-width:420px){.market-item{grid-template-columns:minmax(0,1fr) auto}.market-item dd.more{grid-column:2}}
-
-/* Weather across Laos (partials/weather): a province picker in the heading; a row a town (an icon of the weather,
-   the town, the temperature now, today's high and low, the chance of rain, and the air quality index in a pill
-   coloured by its level); the visitor's province highlighted. */
 .wx-sprite{position:absolute;width:0;height:0;overflow:hidden}
-.wx-pick{max-width:11em;border:1px solid var(--line);border-radius:999px;padding:1px 6px;background:var(--surface);color:var(--ink);font-size:10.5px;font-weight:600;cursor:pointer}
-.wx-table{width:100%;border-collapse:collapse;font-size:10.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.wx-table th,.wx-table td{padding:1.5px 0 1.5px 8px;text-align:right;white-space:nowrap;font-weight:400}
-.wx-table th:first-child{padding-left:0;text-align:left}
-.wx-table thead th{padding-bottom:3px;border-bottom:1px solid var(--line);font-size:9.5px;font-weight:600;letter-spacing:.02em}
-.wx-table tbody tr:first-child > *{padding-top:4px}
-.wx-table tbody th{font-size:11.5px;font-weight:700;color:var(--ink);white-space:normal}
-.wx-icon{width:15px;height:15px;margin-right:5px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-2)}
-.wx-table .wx-now{font-size:12px;font-weight:700;color:var(--ink)}
-.wx-table tr.chosen > *{background:var(--highlight);color:var(--ink)}
-.wx-table tr.chosen > :first-child{padding-left:4px;border-radius:6px 0 0 6px}
-.wx-table tr.chosen > :last-child{padding-right:3px;border-radius:0 6px 6px 0}
-.aqi{display:inline-block;min-width:2.4em;padding:0 4px;border-radius:999px;background:var(--aqi);color:#1E2233;font-size:10px;font-weight:700;line-height:1.5;text-align:center}
+.wx-row{display:flex;align-items:center;gap:12px;min-width:0}
+.wx-choose{position:relative;flex:none;display:flex;align-items:center}
+.wx-choose[hidden]{display:none}
+.wx-choose svg{position:absolute;left:11px;width:16px;height:16px;color:var(--ink-2);pointer-events:none}
+.prov .wx-pick{max-width:12em;padding-left:32px}
+.wx-list{list-style:none;margin:0;padding:2px 2px 4px;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.wx-place{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:12px;background:var(--surface-2)}
+.wx-place[hidden]{display:none}
+.wx-place.chosen{background:var(--highlight);box-shadow:inset 0 0 0 1.5px var(--sketch)}
+.wx-icon{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-2)}
+.wx-text{display:flex;flex-direction:column;line-height:1.3;font-variant-numeric:tabular-nums}
+.wx-name{font-size:14px}
+.wx-now{font-size:15px}
+.wx-more{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.aqi{display:inline-block;min-width:2.4em;padding:0 5px;border-radius:999px;background:var(--aqi);color:#1E2233;font-size:10.5px;font-weight:700;line-height:1.5;text-align:center}
 .aqi.good{--aqi:#9BD77A}
 .aqi.moderate{--aqi:#F4D44D}
 .aqi.sensitive{--aqi:#F6A04D}
 .aqi.unhealthy{--aqi:#E9595B;color:#fff}
 .aqi.very{--aqi:#9566BF;color:#fff}
 .aqi.hazardous{--aqi:#7E2340;color:#fff}
-.wx-key{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.wx-key{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-right:6px}
 .wx-key i.aqi{min-width:0;width:7px;height:7px;margin-right:3px;padding:0;vertical-align:0}
+
+/* (.today in front: these labels are h3s, which .panel h3 would size.)
+   The prices: world prices under a marker-yellow "World prices" label, fuel under a green one; each price a coloured
+   dot and its name, the price, and a second figure in small type (for fuel, the change since the prices before: red
+   when it went up, green when it went down). */
+.today-money{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px}
+.today-money:not(:has(.today-part + .today-part)){grid-template-columns:minmax(0,1fr)}
+.today-money .today-part{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.today-money .today-part + .today-part{border-left:1px solid var(--line);padding-left:20px;margin-left:20px}
+.today .world-only{display:inline-flex;align-items:center;gap:5px;margin:0;padding:1px 9px;font-family:var(--body);font-size:11px;line-height:1.35;color:var(--ink);background:var(--highlight);border:1.5px solid var(--sketch);border-radius:var(--wobble-pill);box-shadow:1.5px 1.5px 0 var(--sketch)}
+.today .world-only svg{width:12px;height:12px;flex:none}
+.today .world-only b{font-family:var(--hand);font-size:13px;font-weight:400;letter-spacing:.03em;text-transform:uppercase}
+.today .today-label{display:flex;align-items:center;gap:6px;font-family:var(--hand);font-size:14px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--green)}
+.today .today-label svg{width:15px;height:15px;flex:none}
+:lang(lo) :is(.world-only b,.today-label){font-weight:700;font-synthesis:none}
+.today-prices{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0;font-variant-numeric:tabular-nums}
+.market-item{display:flex;flex-direction:column;min-width:0}
+.market-item dt{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.market-item dt::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--dot);border:1.5px solid var(--sketch)}
+.market-item.gold{--dot:#E5B83B}
+.market-item.silver{--dot:#C9CED6}
+.market-item.brent{--dot:#3B3F46}
+.market-item.regular{--dot:#3D7DD8}
+.market-item.super{--dot:#D2497C}
+.market-item.diesel{--dot:#5A5F69}
+.market-item dd{margin:0;white-space:nowrap}
+.market-item dd b{font-size:17px;font-weight:800;color:var(--ink)}
+.market-item dd.more{font-size:11px;color:var(--ink-2)}
+.market-item dd.change{font-weight:700}
+.market-item dd.change.up{color:var(--red)}
+.market-item dd.change.down{color:var(--green)}
+
+/* 3. The news, the newest across the top with its photo beside the text and the next two smaller, a square picture
+   beside the title; beside them the next events (a panel of rows) and the app. */
+.home-main{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.home-news{min-width:0}
+.home-side{display:flex;flex-direction:column;gap:24px;min-width:0}
+.home-side .app-panel{margin-top:0}
+.home-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home-post-text{display:flex;flex-direction:column;gap:6px;min-width:0}
+.home-post .ph.cover{display:block;padding:0}
+.home-lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center}
+.home-lead h3{font-size:24px}
+.home-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.home-post:not(.home-lead){display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start}
+.home-post:not(.home-lead) .cover{aspect-ratio:1/1;border-radius:10px}
+.home-post:not(.home-lead) h3{font-size:17px}
+.home-post:not(.home-lead) .has-video::after{width:34px;height:34px;margin:-17px 0 0 -17px;background-size:16px}
+.home-events{gap:0}
+.home-events .sec-head{margin-bottom:6px}
+.home-events ul{list-style:none;margin:0;padding:0}
+.home-events li{border-top:1px solid var(--line)}
+.home-events .evt{grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;padding:10px 2px;color:inherit;text-decoration:none}
+.home-events .evt:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.home-events .date{padding:5px 2px}
+.home-events .date b{font-size:20px}
+
+/* 4. Inspire: three stories in a row, each small like the news above, the person's picture beside the text. */
+.home-stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-story .portrait{aspect-ratio:1/1;padding:0;border-radius:10px}
+
+/* 5. Products: four in a row. */
+.home-products{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* 6. Why join, for visitors: the buttons, and what members can do. */
+.home-join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:center;padding:28px}
+.home-join h2{font-size:clamp(24px,3vw,32px)}
+.home-join p{margin:0}
+.home-perks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-perks li{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:var(--surface-2);font-weight:700;line-height:1.35}
+.home-perks svg{width:26px;height:26px;flex:none}
+.home-perks li:nth-child(1) svg{color:var(--indigo)}
+.home-perks li:nth-child(2) svg{color:var(--red)}
+.home-perks li:nth-child(3) svg{color:var(--green)}
+
+@media (max-width:960px){
+  .home-main{grid-template-columns:minmax(0,1fr)}
+  .home-stories{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .home-hero{grid-template-columns:minmax(0,1fr);gap:24px}
+  .home-join{grid-template-columns:minmax(0,1fr)}
+  .home-products{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .today-money{grid-template-columns:minmax(0,1fr)}
+  .today-money .today-part + .today-part{border-left:0;padding-left:0;margin-left:0;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+}
+@media (max-width:640px){
+  /* The next event: one line to tap (the whole panel opens it), without its photo and buttons. */
+  .home-hero{gap:16px}
+  .home-next{position:relative}
+  .home-next-photo,.home-next-actions{display:none}
+  .home-next-body{padding:12px 14px}
+  .home-next-title{font-size:19px}
+  .home-next-title a::after{content:"";position:absolute;inset:0}
+  .today{grid-template-columns:minmax(0,1fr);padding:14px}
+  .wx-row{flex-wrap:wrap}
+  .wx-list{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:0 -14px;padding:2px 14px 4px}
+  /* One column; the app moves to the end of the page. */
+  .home-main,.home-side{display:contents}
+  .home-news,.home-events{margin-top:32px}
+  .home-side .app-panel{order:1;margin-top:32px}
+  .home-posts{grid-template-columns:minmax(0,1fr)}
+  .home-lead{grid-template-columns:minmax(0,1fr);gap:12px}
+  .home-lead h3{font-size:21px}
+  .home-join{padding:18px;gap:18px}
+  .home-perks{grid-template-columns:minmax(0,1fr)}
+  .home-perks li{flex-direction:row;align-items:center;padding:10px 12px}
+}
 
 /* Voice messages in chats (public/js/voice.js). With nothing written and no photo, a round green 🎤 stands where
    Send is, where this browser can record (html.can-record) and the server can convert recordings (the button is

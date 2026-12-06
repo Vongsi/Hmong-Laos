@@ -36,8 +36,18 @@ return [
         'open_feed' => 'ເບິ່ງຂ່າວທັງໝົດ',
         'inspire' => 'ແຮງບັນດານໃຈ',
         'all_interviews' => 'ບົດສຳພາດທັງໝົດ',
+        // The home page (to be checked by the team).
+        'cta_join' => 'ສະໝັກເປັນສະມາຊິກ',
+        'free_to_join' => 'ສະໝັກຟຣີ.',
+        'today' => 'ມື້ນີ້ໃນລາວ',
+        'next_event' => 'ກິດຈະກຳຕໍ່ໄປ',
+        'event_details' => 'ເບິ່ງກິດຈະກຳ',
+        'join_title' => 'ມາເປັນສ່ວນໜຶ່ງຂອງ :brand',
+        'join_body' => 'ສະໝັກຟຣີ. ເມື່ອເປັນສະມາຊິກ ທ່ານສາມາດ:',
+        'perk_messages' => 'ສົ່ງຂໍ້ຄວາມ ແລະ ໂທຫາສະມາຊິກຄົນອື່ນ',
+        'perk_events' => 'ລົງທະບຽນເຂົ້າຮ່ວມກິດຈະກຳ ແລະ ຮັບການແຈ້ງເຕືອນ',
+        'perk_sell' => 'ຂາຍສິນຄ້າທີ່ຄອບຄົວຂອງທ່ານເຮັດ',
     ],
-    // World prices of gold, silver and crude oil, on the home page (App\Support\MarketPrices).
     'album' => [
         'title' => 'ຮູບພາບ',
         'photos' => '{1} :count ຮູບ|[2,*] :count ຮູບ',
@@ -56,6 +66,8 @@ return [
         'full' => 'ອັນລະບັ້ມເຕັມແລ້ວ (:max ຮູບ).',
         'closed' => 'ບໍ່ສາມາດເພີ່ມຮູບໃສ່ກິດຈະກຳນີ້ຢູ່ນີ້ໄດ້ອີກ.',
     ],
+    // "Today in Laos" on the home page: fuel in Vientiane Capital (App\Support\FuelPrices) and the world prices of gold,
+    // silver and crude oil (App\Support\MarketPrices).
     'prices' => [
         'section' => 'ລາຄາຕະຫຼາດ',
         'world_only' => 'ລາຄາຕະຫຼາດໂລກເທົ່ານັ້ນ',

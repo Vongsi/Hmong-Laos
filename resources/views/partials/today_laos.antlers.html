@@ -1,0 +1,8 @@
+{{# "Today in Laos" on the home page, under the welcome: the weather in the main towns and the visitor's province
+    (partials/weather), then the world prices of gold, silver and oil beside the fuel prices in Vientiane Capital
+    (partials/market_prices). Each part shows only while it has data; with none at all, the strip is hidden (site.css). #}}
+<section class="panel today" aria-labelledby="today-title">
+    <h2 id="today-title" class="today-title">{{ trans key="site.home.today" }}</h2>
+    {{ partial:weather }}
+    {{ partial:market_prices }}
+</section>

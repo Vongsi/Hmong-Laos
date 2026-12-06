@@ -11,6 +11,7 @@ use Statamic\Tags\Tags;
  * {{ event_calendar }}…{{ /event_calendar }} on an event's page: "Add to calendar" (App\Support\EventCalendar).
  * calendar_upcoming: the event hasn't ended; calendar_google: Google Calendar with the event filled in;
  * calendar_file: the calendar file for phones and Outlook. Prefixed so they can't be mistaken for the event's fields.
+ * Elsewhere, such as the next event on the home page, name the event: {{ event_calendar :event="id" }}.
  */
 class EventCalendar extends Tags
 {
@@ -18,7 +19,8 @@ class EventCalendar extends Tags
 
     public function index()
     {
-        $event = Entry::find((string) ($this->context->value('page.id') ?? $this->context->value('id')));
+        $id = $this->params->get('event') ?? $this->context->value('page.id') ?? $this->context->value('id');
+        $event = Entry::find((string) $id);
         if (! $event instanceof EntryContract || $event->collectionHandle() !== 'events' || ! Calendar::upcoming($event)) {
             return self::NONE;
         }

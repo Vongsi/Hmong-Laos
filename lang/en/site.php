@@ -35,8 +35,18 @@ return [
         'open_feed' => 'Open the feed',
         'inspire' => 'Inspire',
         'all_interviews' => 'All interviews',
+        // The home page (home.antlers.html): the welcome, Today in Laos, the next event, the Inspire story, why join.
+        'cta_join' => 'Join the community',
+        'free_to_join' => 'It’s free to join.',
+        'today' => 'Today in Laos',
+        'next_event' => 'Next event',
+        'event_details' => 'See the event',
+        'join_title' => 'Be part of :brand',
+        'join_body' => 'Joining is free. As a member you can:',
+        'perk_messages' => 'Message and call other members',
+        'perk_events' => 'Say you’re going to events and get reminders',
+        'perk_sell' => 'Sell what your family makes',
     ],
-    // World prices of gold, silver and crude oil, on the home page (App\Support\MarketPrices).
     // Photo albums of events (events/show.antlers.html, App\Livewire\EventAlbum on the Share page).
     'album' => [
         'title' => 'Photos',
@@ -56,6 +66,8 @@ return [
         'full' => 'The album is full (:max photos).',
         'closed' => 'Photos can no longer be added to this event here.',
     ],
+    // "Today in Laos" on the home page: fuel in Vientiane Capital (App\Support\FuelPrices) and the world prices of gold,
+    // silver and crude oil (App\Support\MarketPrices).
     'prices' => [
         'section' => 'Market prices',
         'world_only' => 'World prices only',

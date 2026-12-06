@@ -1,81 +1,70 @@
-{{# Prices for information, in a small panel in the home page's side column, under the next event: fuel in Vientiane
-    Capital as the team enters it after each government announcement (App\Support\FuelPrices), with the change since
-    the prices before; then the world prices of gold, silver and crude oil (App\Support\MarketPrices), marked as world
-    prices. One row a price, a date line for each kind that is up to date; nothing shows until there are some. #}}
+{{# Prices for information, in "Today in Laos" on the home page (partials/today_laos), side by side: the world prices of
+    gold, silver and crude oil (App\Support\MarketPrices), marked as world prices; and fuel in Vientiane Capital
+    (App\Support\FuelPrices: from Lao State Fuel, or as the team enters it) with the change since the prices before.
+    One item a price; under each side, its dates, notes and sources. Nothing shows until there are some. #}}
 {{ market_prices }}
-<section class="panel market" aria-labelledby="market-title">
-    <div class="market-top">
-        <h2 id="market-title">{{ trans key="site.prices.section" }}</h2>
-        {{ unless fuel }}
-        <p class="world-only">
+<div class="today-money">
+    {{ if world }}
+    <div class="today-part market-world">
+        <h3 class="world-only">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <b>{{ trans key="site.prices.world_only" }}</b>
+            <b>{{ if fuel }}{{ trans key="site.prices.world" }}{{ else }}{{ trans key="site.prices.world_only" }}{{ /if }}</b>
+        </h3>
+        <dl class="today-prices">
+            {{ if metals }}
+            <div class="market-item gold">
+                <dt>{{ trans key="site.prices.gold" }} · {{ trans key="site.prices.per_baht" }}</dt>
+                <dd><b>{{ metals:gold:baht | kip }}</b></dd>
+                <dd class="more">{{ metals:gold:ounce_usd }} {{ trans key="site.prices.per_ounce" }}</dd>
+            </div>
+            <div class="market-item silver">
+                <dt>{{ trans key="site.prices.silver" }} · {{ trans key="site.prices.per_baht" }}</dt>
+                <dd><b>{{ metals:silver:baht | kip }}</b></dd>
+                <dd class="more">{{ metals:silver:ounce_usd }} {{ trans key="site.prices.per_ounce" }}</dd>
+            </div>
+            {{ /if }}
+            {{ if oil }}
+            <div class="market-item brent">
+                <dt>{{ trans key="site.prices.oil" }} (Brent) · {{ trans key="site.prices.per_barrel" }}</dt>
+                <dd><b>{{ oil:brent:barrel_usd }}</b></dd>
+                <dd class="more">{{ if oil:brent:litre }}≈ {{ oil:brent:litre | kip }} {{ trans key="site.prices.per_litre" }}{{ /if }}</dd>
+            </div>
+            {{ /if }}
+        </dl>
+        <p class="today-note">
+            {{# The EIA publishes the oil prices once a week, so they are often several days old. #}}
+            {{ if metals }}{{ trans key="site.prices.metals" }} · {{ metals:date }}.{{ /if }}
+            {{ if oil }}{{ trans key="site.prices.oil" }} · {{ oil:date }}, {{ trans key="site.prices.oil_weekly" }}.{{ /if }}
+            {{ if metals }}{{ trans key="site.prices.baht_grams" :grams="baht_grams" }}{{ /if }}
+            {{ trans key="site.prices.world_only_more" }}
+            {{ trans key="site.prices.sources" }}
+            {{ world_sources }}<a href="{{ url | sanitize }}" target="_blank" rel="noopener">{{ name }}</a>{{ unless last }} · {{ /unless }}{{ /world_sources }}
         </p>
-        {{ /unless }}
     </div>
+    {{ /if }}
     {{ if fuel }}
-    <div class="market-group fuel">
-        <h3>{{ trans key="site.prices.fuel" }} · {{ fuel:date }}</h3>
-        <dl class="market-list">
+    <div class="today-part market-fuel">
+        <h3 class="today-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>
+            <span>{{ trans key="site.prices.fuel" }} · {{ fuel:date }} · {{ trans key="site.prices.per_litre" }}</span>
+        </h3>
+        <dl class="today-prices">
             {{ fuel:items }}
             <div class="market-item {{ kind }}">
                 <dt>{{ name }}</dt>
-                <dd><b>{{ price | kip }}</b> {{ trans key="site.prices.per_litre" }}</dd>
+                <dd><b>{{ price | kip }}</b></dd>
                 <dd class="more{{ if direction }} change {{ direction }}{{ /if }}">{{ if direction }}<span aria-hidden="true">{{ shown }}</span><span class="sr-only">{{ said }}</span>{{ /if }}</dd>
             </div>
             {{ /fuel:items }}
         </dl>
-    </div>
-    {{ if world }}
-    <p class="world-only market-world">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <b>{{ trans key="site.prices.world" }}</b>
-    </p>
-    {{ /if }}
-    {{ /if }}
-    {{ if metals }}
-    <div class="market-group">
-        <h3>{{ trans key="site.prices.metals" }} · {{ metals:date }}</h3>
-        <dl class="market-list">
-            <div class="market-item gold">
-                <dt>{{ trans key="site.prices.gold" }}</dt>
-                <dd><b>{{ metals:gold:baht | kip }}</b> {{ trans key="site.prices.per_baht" }}</dd>
-                <dd class="more">{{ metals:gold:ounce_usd }} {{ trans key="site.prices.per_ounce" }}</dd>
-            </div>
-            <div class="market-item silver">
-                <dt>{{ trans key="site.prices.silver" }}</dt>
-                <dd><b>{{ metals:silver:baht | kip }}</b> {{ trans key="site.prices.per_baht" }}</dd>
-                <dd class="more">{{ metals:silver:ounce_usd }} {{ trans key="site.prices.per_ounce" }}</dd>
-            </div>
-        </dl>
+        <p class="today-note">
+            {{ trans key="site.prices.fuel_note" }}{{ if fuel:since }} {{ trans key="site.prices.fuel_change" :date="fuel:since" }}{{ /if }}
+            {{ if fuel_sources }}
+            {{ trans key="site.prices.sources" }}
+            {{ fuel_sources }}<a href="{{ url | sanitize }}" target="_blank" rel="noopener">{{ name }}</a>{{ /fuel_sources }}
+            {{ /if }}
+        </p>
     </div>
     {{ /if }}
-    {{ if oil }}
-    <div class="market-group">
-        {{# The EIA publishes the oil prices once a week, so they are often several days old. #}}
-        <h3>{{ trans key="site.prices.oil" }} · {{ oil:date }} · {{ trans key="site.prices.oil_weekly" }}</h3>
-        <dl class="market-list">
-            <div class="market-item brent">
-                <dt>Brent</dt>
-                <dd><b>{{ oil:brent:barrel_usd }}</b> {{ trans key="site.prices.per_barrel" }}</dd>
-                <dd class="more">{{ if oil:brent:litre }}≈ {{ oil:brent:litre | kip }} {{ trans key="site.prices.per_litre" }}{{ /if }}</dd>
-            </div>
-            <div class="market-item wti">
-                <dt>WTI</dt>
-                <dd><b>{{ oil:wti:barrel_usd }}</b> {{ trans key="site.prices.per_barrel" }}</dd>
-                <dd class="more">{{ if oil:wti:litre }}≈ {{ oil:wti:litre | kip }} {{ trans key="site.prices.per_litre" }}{{ /if }}</dd>
-            </div>
-        </dl>
-    </div>
-    {{ /if }}
-    <p class="market-foot">
-        {{ if fuel }}{{ trans key="site.prices.fuel_note" }}{{ if fuel:since }} {{ trans key="site.prices.fuel_change" :date="fuel:since" }}{{ /if }}{{ /if }}
-        {{ if metals }}{{ trans key="site.prices.baht_grams" :grams="baht_grams" }}{{ /if }}
-        {{ if world }}{{ trans key="site.prices.world_only_more" }}{{ /if }}
-        {{ if sources }}
-        {{ trans key="site.prices.sources" }}
-        {{ sources }}<a href="{{ url | sanitize }}" target="_blank" rel="noopener">{{ name }}</a>{{ unless last }} · {{ /unless }}{{ /sources }}
-        {{ /if }}
-    </p>
-</section>
+</div>
 {{ /market_prices }}

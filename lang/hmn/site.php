@@ -28,8 +28,18 @@ return [
     ],
     'home' => [
         'inspire' => 'Tshoov Siab',
+        // Draft Hmong wording for the home page, to be checked by the team.
+        'cta_join' => 'Koom nrog peb',
+        'free_to_join' => 'Koom nrog dawb xwb.',
+        'today' => 'Hnub no hauv Nplog Teb',
+        'next_event' => 'Kev tshwm sim tom ntej',
+        'event_details' => 'Saib kev tshwm sim',
+        'join_title' => 'Los koom nrog :brand',
+        'join_body' => 'Koom nrog dawb xwb. Thaum koj yog tswv cuab, koj muaj peev xwm:',
+        'perk_messages' => 'Xa lus thiab hu rau lwm cov tswv cuab',
+        'perk_events' => 'Qhia tias koj yuav mus koom kev tshwm sim thiab tau txais kev ceeb toom',
+        'perk_sell' => 'Muag cov khoom koj tsev neeg ua',
     ],
-    // World prices of gold, silver and crude oil, on the home page (App\Support\MarketPrices).
     // Draft Hmong wording for event photo albums: to be checked by the team.
     'album' => [
         'title' => 'Duab',
@@ -49,6 +59,8 @@ return [
         'full' => 'Phau duab puv lawm (:max daim).',
         'closed' => 'Ntxiv tsis tau duab rau kev tshwm sim no ntawm no lawm.',
     ],
+    // "Today in Laos" on the home page: fuel in Vientiane Capital (App\Support\FuelPrices) and the world prices of gold,
+    // silver and crude oil (App\Support\MarketPrices).
     'prices' => [
         'section' => 'Nqi khw',
         'world_only' => 'Tsuas yog nqi thoob ntiaj teb xwb',
