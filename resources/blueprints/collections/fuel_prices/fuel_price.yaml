@@ -4,7 +4,7 @@ tabs:
     display: 'Fuel prices'
     sections:
     - display: 'Fuel prices in Vientiane Capital'
-      instructions: 'After each government announcement, add the new prices for Vientiane Capital (Fuel prices → Create Entry), with the day they start. The home page shows the latest ones in effect, with the change since the ones before (App\Support\FuelPrices). Entered early, they show from that day. Prices older than 60 days are no longer shown.'
+      instructions: 'New prices for Vientiane Capital from Lao State Fuel (laostatefuel.com) are added by themselves every hour: live, or as a draft you are emailed about when a price looks wrong, to check and publish (App\Support\LaoStateFuel). When a government announcement isn''t on their page, add the new prices yourself (Fuel prices → Create Entry), with the day they start. The home page shows the latest prices in effect, with the change since the ones before (App\Support\FuelPrices). Entered early, they show from that day. Prices older than 60 days are no longer shown.'
       fields:
       - handle: title
         field:
@@ -61,3 +61,10 @@ tabs:
             - nullable
             - url
             - 'starts_with:https://,http://'
+      - handle: import_note
+        field:
+          type: textarea
+          display: 'How these prices were added'
+          instructions: 'Filled in when they were added by themselves from Lao State Fuel.'
+          visibility: read_only
+          listable: false

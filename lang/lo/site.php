@@ -64,6 +64,7 @@ return [
         'change_down' => 'ລົງ :amount',
         'change_same' => 'ບໍ່ປ່ຽນແປງ',
         'announcement' => 'ແຈ້ງການ',
+        'lao_state_fuel' => 'ລັດວິສາຫະກິດນ້ຳມັນເຊື້ອໄຟລາວ',
     ],
     'weather' => [
         'section' => 'ສະພາບອາກາດ',

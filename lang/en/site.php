@@ -63,6 +63,7 @@ return [
         'change_down' => 'down :amount',
         'change_same' => 'no change',
         'announcement' => 'Announcement',
+        'lao_state_fuel' => 'Lao State Fuel',
     ],
     'weather' => [
         'section' => 'Weather',

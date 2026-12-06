@@ -57,6 +57,7 @@ return [
         'change_down' => 'nqis :amount',
         'change_same' => 'tsis hloov',
         'announcement' => 'Daim ntawv tshaj tawm',
+        'lao_state_fuel' => 'Lao State Fuel',
     ],
     'weather' => [
         'section' => 'Huab cua',

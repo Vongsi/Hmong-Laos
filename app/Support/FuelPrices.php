@@ -121,6 +121,14 @@ final class FuelPrices
         return is_numeric($value) && $value > 0 ? (int) $value : null;
     }
 
+    /** What the panel calls the source link: Lao State Fuel by name (App\Support\LaoStateFuel), else "Announcement". */
+    public static function sourceName(string $url): string
+    {
+        return parse_url($url, PHP_URL_HOST) === parse_url(LaoStateFuel::PAGE, PHP_URL_HOST)
+            ? __('site.prices.lao_state_fuel')
+            : __('site.prices.announcement');
+    }
+
     /** The announcement's web address, if it is one. */
     private static function link(mixed $value): ?string
     {

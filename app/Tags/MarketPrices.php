@@ -35,7 +35,7 @@ class MarketPrices extends Tags
             'world' => $metals || $oil,
             'baht_grams' => Prices::BAHT_GRAMS,
             'sources' => array_values(array_filter([
-                $fuel && $fuel['source'] ? ['name' => __('site.prices.announcement'), 'url' => $fuel['source']] : null,
+                $fuel && $fuel['source'] ? ['name' => FuelPrices::sourceName($fuel['source']), 'url' => $fuel['source']] : null,
                 $metals ? ['name' => 'Exchange API', 'url' => Prices::SOURCE_PAGES['metals']] : null,
                 $oil ? ['name' => 'U.S. EIA', 'url' => Prices::SOURCE_PAGES['oil']] : null,
             ])),

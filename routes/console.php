@@ -6,6 +6,7 @@ use App\Shop\OnePay;
 use App\Shop\Shop;
 use App\Support\Calls;
 use App\Support\EventReminders;
+use App\Support\LaoStateFuel;
 use App\Support\MarketPrices;
 use App\Support\Weather;
 use Illuminate\Foundation\Inspiring;
@@ -68,6 +69,22 @@ Artisan::command('market-prices:update', function () {
 })->purpose('Fetch the world prices of gold, silver and crude oil for the home page');
 
 Schedule::command('market-prices:update')->everySixHours()->withoutOverlapping();
+
+// Fuel prices for Vientiane Capital from Lao State Fuel (App\Support\LaoStateFuel): new ones are added to Fuel prices,
+// live unless a price looks wrong (then a draft for the team to check).
+Artisan::command('fuel-prices:check', function () {
+    try {
+        $this->info(LaoStateFuel::check());
+    } catch (Throwable $e) {
+        $this->error("Could not get the fuel prices from Lao State Fuel: {$e->getMessage()}");
+
+        return 1;
+    }
+
+    return 0;
+})->purpose("Add Lao State Fuel's new prices for Vientiane Capital to Fuel prices");
+
+Schedule::command('fuel-prices:check')->hourlyAt(17)->withoutOverlapping();
 
 // The weather and air quality across Laos for the home page (App\Support\Weather): Open-Meteo updates them every
 // quarter of an hour; two requests every half hour stay far within its free use.
