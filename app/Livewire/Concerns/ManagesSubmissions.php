@@ -156,8 +156,13 @@ trait ManagesSubmissions
         $entry->delete();
     }
 
-    /** @param  list<string>  $lines */
-    protected static function tellTeam(EntryContract $entry, string $subject, array $lines): void
+    /**
+     * Emails the team about something a member sent. $live: it is on the website already (photos added to the album
+     * of their published event), so the team checks it there instead of publishing it.
+     *
+     * @param  list<string>  $lines
+     */
+    protected static function tellTeam(EntryContract $entry, string $subject, array $lines, bool $live = false): void
     {
         $to = Shop::setting(Site::default()->handle(), 'notify_email');
         if (! $to) {
@@ -169,9 +174,9 @@ trait ManagesSubmissions
         try {
             Mail::to($to)->send(new TeamNotice(
                 $subject.': '.$entry->get('title'),
-                [...$lines, 'It is not on the website until someone publishes it.'],
+                [...$lines, $live ? 'It is on the website already: remove anything that should not be there in the control panel.' : 'It is not on the website until someone publishes it.'],
                 $entry->editUrl(),
-                'Review it in the control panel',
+                $live ? 'Check it in the control panel' : 'Review it in the control panel',
             ));
         } catch (Throwable $e) {
             Log::error("Members: could not email the team about entry {$entry->id()}: {$e->getMessage()}");

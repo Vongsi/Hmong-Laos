@@ -231,6 +231,9 @@
                 <button class="btn red" type="button" wire:click="cancel">{{ __('site.contribute.cancel') }}</button>
             </div>
         </form>
+    @elseif ($mode === 'album' && $album)
+        <p><button type="button" class="link small" wire:click="closeAlbum">‹ {{ __('site.album.back') }}</button></p>
+        <livewire:event-album :entry-id="$album" :site="$site" :key="'album-'.$album" />
     @else
         @if ($sent)<p class="flash" role="status">{{ __('site.contribute.sent') }}</p>@endif
         <h2 class="h-sm">{{ __('site.contribute.new_heading') }}</h2>
@@ -259,8 +262,14 @@
                                 <p class="sell-note small"><b>{{ __('site.contribute.team_says') }}</b> {{ $p->note }}</p>
                             @elseif ($p->status === 'live')
                                 <span class="small muted">{{ __('site.contribute.live_help') }}</span>
+                                @if ($p->albumLater)<span class="small muted">{{ __('site.album.later') }}</span>@endif
                             @endif
                         </div>
+                        @if ($p->album)
+                            <div class="cart-actions sell-line-actions">
+                                <button class="link small" type="button" wire:click="openAlbum('{{ $p->id }}')">{{ __('site.album.open') }}@if ($p->photos) ({{ $p->photos }})@endif</button>
+                            </div>
+                        @endif
                         @if ($p->status !== 'live')
                             <div class="cart-actions sell-line-actions">
                                 <button class="link small" type="button" wire:click="edit('{{ $p->id }}')">{{ __('site.contribute.edit') }}</button>

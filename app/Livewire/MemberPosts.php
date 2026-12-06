@@ -125,6 +125,10 @@ class MemberPosts extends Component
 
     public bool $sent = false;
 
+    /** The event whose photo album is open (App\Livewire\EventAlbum). */
+    #[Locked]
+    public ?string $album = null;
+
     public function mount(): void
     {
         $this->site = Site::current()->handle();
@@ -183,6 +187,22 @@ class MemberPosts extends Component
         }
 
         $this->mode = 'form';
+    }
+
+    /** Opens the photo album of an event the member posted, once it is published and has started. */
+    public function openAlbum(string $id): void
+    {
+        $entry = Entry::find($id);
+        abort_unless($entry && EventAlbum::open($entry, Auth::id()), 403);
+        $this->resetForm();
+        $this->album = $entry->id();
+        $this->mode = 'album';
+    }
+
+    public function closeAlbum(): void
+    {
+        $this->album = null;
+        $this->mode = 'list';
     }
 
     public function cancel(): void
@@ -575,6 +595,10 @@ class MemberPosts extends Component
                 'status' => self::reviewStatus($entry),
                 'note' => $entry->get('review_note'),
                 'url' => $entry->published() ? $entry->url() : null,
+                // Their published event's photo album: open once it has started (App\Livewire\EventAlbum).
+                'album' => $type === 'event' && EventAlbum::open($entry, Auth::id()),
+                'albumLater' => $type === 'event' && $entry->published() && ! EventAlbum::open($entry, Auth::id()),
+                'photos' => $type === 'event' ? count(EventAlbum::photos($entry)) : 0,
             ];
         });
 

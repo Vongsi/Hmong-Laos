@@ -18,6 +18,16 @@
                 </div>
             </div>
         {{ /if }}
+        {{# Photo album (the team's, and the member who posted it: App\Livewire\EventAlbum). Inside data-photos, so a tap
+            opens the full-screen viewer and moves through them all. #}}
+        {{ if album }}
+            <section class="panel album" aria-labelledby="album-title">
+                <h3 id="album-title">{{ trans key="site.album.title" }} <span class="muted small">{{ trans_choice key="site.album.photos" :count="album | length" }}</span></h3>
+                <div class="album-grid">
+                    {{ album }}<img src="{{ glide:url width='360' height='360' fit='crop_focal' }}" data-full="{{ watermarked:url width='2000' height='2000' fit='max' }}" alt="{{ alt ?? '' }}" loading="lazy">{{ /album }}
+                </div>
+            </section>
+        {{ /if }}
         {{ livewire:comments :entry-id="id" }}
     </div>
     <aside class="side">
