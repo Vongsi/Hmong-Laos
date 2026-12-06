@@ -34,7 +34,6 @@ return [
         'today' => 'Hnub no hauv Nplog Teb',
         'next_event' => 'Kev tshwm sim tom ntej',
         'event_details' => 'Saib kev tshwm sim',
-        'read_story' => 'Nyeem zaj dab neeg',
         'join_title' => 'Los koom nrog :brand',
         'join_body' => 'Koom nrog dawb xwb. Thaum koj yog tswv cuab, koj muaj peev xwm:',
         'perk_messages' => 'Xa lus thiab hu rau lwm cov tswv cuab',

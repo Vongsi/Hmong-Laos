@@ -1325,7 +1325,7 @@ button.chat-head-text{cursor:pointer}
 .hero-copy .home-note{font-size:13.5px}
 .home-next{gap:0;padding:0;overflow:hidden;min-width:0}
 .home-next-photo{position:relative;display:block;height:150px;border-bottom:2px solid var(--sketch);background:var(--surface-2)}
-.home-next-photo img,.home-next-photo .ph{position:absolute;inset:0;width:100%;height:100%;padding:0;border-radius:0;aspect-ratio:auto;object-fit:cover}
+.home-next-photo img{position:absolute;inset:0;width:100%;height:100%;padding:0;border-radius:0;aspect-ratio:auto;object-fit:cover}
 .home-next-body{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px}
 .home-next .evt{grid-template-columns:56px minmax(0,1fr)}
 .home-next-title{font-family:var(--hand);font-size:22px;font-weight:400;letter-spacing:.02em;line-height:1.2}
@@ -1431,12 +1431,9 @@ button.chat-head-text{cursor:pointer}
 .home-events .date{padding:5px 2px}
 .home-events .date b{font-size:20px}
 
-/* 4. Inspire: the featured interview, bigger, with the person and a "Read the story" button. */
-.home-feature{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px;padding:18px;color:inherit;text-decoration:none}
-.home-feature h3{font-size:clamp(24px,3vw,32px);line-height:1.15}
-.home-feature p{margin:0}
-.home-feature .muted{font-size:16px;max-width:52ch}
-.home-feature .btn{align-self:flex-start}
+/* 4. Inspire: three stories in a row, each small like the news above, the person's picture beside the text. */
+.home-stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-story .portrait{aspect-ratio:1/1;padding:0;border-radius:10px}
 
 /* 5. Products: four in a row. */
 .home-products{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1454,11 +1451,10 @@ button.chat-head-text{cursor:pointer}
 
 @media (max-width:960px){
   .home-main{grid-template-columns:minmax(0,1fr)}
+  .home-stories{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:860px){
   .home-hero{grid-template-columns:minmax(0,1fr);gap:24px}
-  .home-feature{grid-template-columns:minmax(0,1fr);gap:16px}
-  .home-feature .portrait{aspect-ratio:4/3}
   .home-join{grid-template-columns:minmax(0,1fr)}
   .home-products{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -1484,7 +1480,6 @@ button.chat-head-text{cursor:pointer}
   .home-posts{grid-template-columns:minmax(0,1fr)}
   .home-lead{grid-template-columns:minmax(0,1fr);gap:12px}
   .home-lead h3{font-size:21px}
-  .home-feature h3{font-size:24px}
   .home-join{padding:18px;gap:18px}
   .home-perks{grid-template-columns:minmax(0,1fr)}
   .home-perks li{flex-direction:row;align-items:center;padding:10px 12px}

@@ -58,6 +58,17 @@ class HomePageTest extends TestCase
         return $event;
     }
 
+    /** An Inspire story in Hmong, with its Lao and English copies; featured or not. */
+    private function story(string $title, string $date, bool $featured = false): EntryContract
+    {
+        Blink::flush();
+        $story = Entry::make()->collection('interviews')->locale('hm')->slug((string) str($title)->slug())->published(true)
+            ->date($date)->data(['title' => $title, 'person_name' => 'Nou Yang', 'featured' => $featured]);
+        $story->save();
+
+        return $story;
+    }
+
     private function home(string $url = '/en'): string
     {
         Blink::flush();
@@ -79,6 +90,10 @@ class HomePageTest extends TestCase
         $this->event('Community meeting', '2026-12-27 07:00');
         $this->event('Paj ntaub workshop', '2027-01-09 02:00');
         $this->event('Last month', '2026-11-20 07:00');
+        $this->story('Older featured story', '2026-11-01', true);
+        $this->story('Newest story', '2026-12-08');
+        $this->story('Second newest story', '2026-12-01');
+        $this->story('Oldest story', '2026-10-01');
         Cache::forever(MarketPrices::CACHE_KEY, []);
         Entry::make()->collection(FuelPrices::COLLECTION)->locale('hm')->date('2026-12-05')->published(true)
             ->data(['regular' => 32200, 'super' => 35950, 'diesel' => 29500])->save();
@@ -95,10 +110,18 @@ class HomePageTest extends TestCase
         $this->assertMatchesRegularExpression('#'.preg_quote(__('site.home.next_event')).'.*Noj Peb Caug.*'.preg_quote(__('site.home.event_details')).'.*'
             .preg_quote(__('site.home.today')).'.*'.preg_quote(__('site.home.upcoming')).'.*Community meeting.*Paj ntaub workshop#s', $html);
         $this->assertStringNotContainsString('Last month', $html);
+        // No cover photo, so no empty picture box above it.
+        $this->assertStringNotContainsString('home-next-photo', $html);
 
         // Today in Laos, with the fuel prices in Vientiane Capital.
         $this->assertStringContainsString(__('site.prices.fuel').' · 5 Dec', $html);
         $this->assertStringContainsString('<b>32,200 ₭</b>', $html);
+
+        // Inspire: three stories in a row, the featured one first (featured on the Hmong story, shown in English too),
+        // then the newest.
+        $this->assertSame(3, substr_count($html, 'card home-post home-story'));
+        $this->assertMatchesRegularExpression('#Older featured story.*Newest story.*Second newest story#s', $html);
+        $this->assertStringNotContainsString('Oldest story', $html);
 
         // Why join, at the end.
         $this->assertStringContainsString(__('site.home.join_title', ['brand' => __('site.brand')]), $html);
@@ -115,9 +138,9 @@ class HomePageTest extends TestCase
         $this->assertMatchesRegularExpression('#class="hero-ctas">\s*<a class="btn green" href="[^"]*/feed">#', $html);
         $this->assertStringNotContainsString(__('site.home.free_to_join'), $html);
         $this->assertStringNotContainsString(__('site.home.join_title', ['brand' => __('site.brand')]), $html);
-        // No events, news or stories yet: the welcome has the row to itself, and nothing stands in for the news or story.
+        // No events, news or stories yet: the welcome has the row to itself, and nothing stands in for the news or stories.
         $this->assertStringNotContainsString('home-next', $html);
         $this->assertStringNotContainsString('card home-post', $html);
-        $this->assertStringNotContainsString('home-feature', $html);
+        $this->assertStringNotContainsString('home-story', $html);
     }
 }

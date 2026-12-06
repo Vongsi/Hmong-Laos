@@ -167,10 +167,10 @@ They are used in Antlers templates with `{{ livewire:comments :entry-id="id" }}`
 ## Home page
 
 `resources/views/home.antlers.html`, from top to bottom (styles under "Home page" in `public/css/site.css`):
-- **The welcome:** the headline and paragraph from Site settings. Visitors get **Join the community** first; members get the news. Beside it, the **next event** with its photo, **See the event** and **Add to calendar** (its calendar file). Without an upcoming event, the welcome has the row to itself.
+- **The welcome:** the headline and paragraph from Site settings. Visitors get **Join the community** first; members get the news. Beside it, the **next event** (with its cover photo, when it has one), **See the event** and **Add to calendar** (its calendar file). Without an upcoming event, the welcome has the row to itself.
 - **Today in Laos** (`partials/today_laos`): the weather in the main towns and the visitor's chosen province (`partials/weather`), then world prices beside the fuel prices in Vientiane Capital (`partials/market_prices`, see Market prices). A part without data is left out.
 - **Latest from the community:** the newest post across the top with its summary, the next two smaller. Beside them, the **upcoming events** after the next one, and the "Get … on your phone" box.
-- **Inspire:** the featured interview, with the person's name and role.
+- **Inspire:** three stories in a row, each a small box like the news above it: the ones ticked **Feature on Inspire page** first (newest first), then the newest of the rest (`app/Tags/HomeStories.php`).
 - **Products** marked "Show on the home page" (four).
 - **Be part of Daim Av Hlub:** for visitors only, the Join and Sign in buttons and what members can do.
 

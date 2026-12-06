@@ -1,7 +1,7 @@
 {{ base = site:url | ensure_right('/') }}
 {{ partial:home_popup }}
 {{# The home page, in order: the welcome with the next event beside it; "Today in Laos" (weather, world prices, fuel
-    prices); the latest news beside the events after the next one and the app; the featured Inspire story; things
+    prices); the latest news beside the events after the next one and the app; three Inspire stories; things
     Hmong families make; and, for visitors, why join. Layout and phone order in site.css (Home page). #}}
 <div class="home">
 
@@ -27,9 +27,8 @@
     {{ collection:events limit="1" start_date:is_after="now" as="next_event" }}
     {{ next_event }}
     <article class="panel home-next" aria-labelledby="home-next-title">
-        <span class="home-next-photo" aria-hidden="true">
-            {{ if cover }}{{ cover }}<img src="{{ glide:url width='720' height='300' fit='crop_focal' }}" alt="" loading="lazy">{{ /cover }}{{ else }}<span class="ph a"></span>{{ /if }}
-        </span>
+        {{# The event's cover photo, when it has one; without, the card starts with the date and title. #}}
+        {{ if cover }}<span class="home-next-photo" aria-hidden="true">{{ cover }}<img src="{{ glide:url width='720' height='300' fit='crop_focal' }}" alt="" loading="lazy">{{ /cover }}</span>{{ /if }}
         <div class="home-next-body">
             <div class="evt">
                 <div class="date"><span>{{ start_date format="M" }}</span><b>{{ start_date format="d" }}</b></div>
@@ -104,24 +103,27 @@
     </div>
 </div>
 
-{{# 4. Inspire: the featured interview, given room. #}}
-{{ collection:interviews limit="1" featured:is="true" as="featured_story" }}
-{{ featured_story }}
+{{# 4. Inspire: three stories in a row, the featured ones first (App\Tags\HomeStories), each small like the news above:
+    the person's picture beside the topic, title and who they are. #}}
+{{ home_stories as="stories" }}
+{{ if stories }}
 <section class="sec" aria-labelledby="home-inspire">
     <div class="sec-head"><h2 id="home-inspire">{{ trans key="site.home.inspire" }}</h2><a class="link" href="{{ base }}inspire">{{ trans key="site.home.all_interviews" }}</a></div>
-    <a class="feature home-feature" href="{{ url }}">
-        <div class="portrait p1{{ video_player:first }}{{ if video_any }} has-video{{ /if }}{{ /video_player:first }}">{{ portrait }}<img src="{{ glide:url width='560' height='700' fit='crop_focal' }}" alt="{{ alt ?? '' }}">{{ /portrait }}</div>
-        <div class="stack">
-            {{ if topics }}<span class="row-wrap">{{ topics }}<span class="tag">{{ title }}</span>{{ /topics }}</span>{{ /if }}
-            <h3>{{ title }}</h3>
-            {{ if intro }}<p class="muted">{{ intro }}</p>{{ /if }}
-            {{ if person_name }}<p><b>{{ person_name }}</b>{{ if person_role }} <span class="muted">· {{ person_role }}</span>{{ /if }}</p>{{ /if }}
-            <span class="btn">{{ trans key="site.home.read_story" }}</span>
-        </div>
-    </a>
+    <div class="home-stories">
+        {{ stories }}
+        <a class="card home-post home-story" href="{{ url }}">
+            <span class="portrait p{{ index | mod(4) | add(1) }}{{ video_player:first }}{{ if video_any }} has-video{{ /if }}{{ /video_player:first }}">{{ portrait }}<img src="{{ glide:url width='240' height='240' fit='crop_focal' }}" alt="{{ alt ?? '' }}" loading="lazy">{{ /portrait }}</span>
+            <span class="home-post-text">
+                {{ topics }}<span class="tag">{{ title }}</span>{{ /topics }}
+                <h3>{{ title }}</h3>
+                {{ if person_name }}<span class="muted small">{{ person_name }}{{ if person_role }} · {{ person_role }}{{ /if }}</span>{{ /if }}
+            </span>
+        </a>
+        {{ /stories }}
+    </div>
 </section>
-{{ /featured_story }}
-{{ /collection:interviews }}
+{{ /if }}
+{{ /home_stories }}
 
 {{# 5. Things Hmong families make. #}}
 {{ collection:products limit="4" featured:is="true" as="products" }}

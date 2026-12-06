@@ -41,7 +41,6 @@ return [
         'today' => 'Today in Laos',
         'next_event' => 'Next event',
         'event_details' => 'See the event',
-        'read_story' => 'Read the story',
         'join_title' => 'Be part of :brand',
         'join_body' => 'Joining is free. As a member you can:',
         'perk_messages' => 'Message and call other members',
