@@ -30,6 +30,8 @@ main() {
     # Blueprints, collections and the like are files in the code: let Statamic read the new ones.
     docker compose exec -T app php artisan view:clear --no-ansi -q
     docker compose exec -T app php artisan statamic:stache:refresh --no-ansi
+    # The country list for the visit counts: quick when this month's is here already, and tried again every day.
+    docker compose exec -T app php artisan visits:countries --no-ansi || echo "  (No country list yet; the server tries again tomorrow.)"
 
     docker image prune -f >/dev/null
     echo "✓ Live: https://$(grep -E '^SERVER_NAME=' .env | cut -d= -f2)"

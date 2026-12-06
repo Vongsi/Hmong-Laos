@@ -1143,6 +1143,17 @@ return [
         'push_denied' => 'ການແຈ້ງເຕືອນຖືກບລັອກ. ທ່ານສາມາດອະນຸຍາດໄດ້ໃນການຕັ້ງຄ່າຂອງບຣາວເຊີ.',
         'push_error' => 'ມີບາງຢ່າງຜິດພາດ. ກະລຸນາລອງໃໝ່.',
     ],
+    // How many visit, for everyone, in the app card on the home page (partials/visit_stats, App\Tags\VisitStats).
+    'stats' => [
+        'title' => 'ຜູ້ເຂົ້າຊົມ',
+        'today' => 'ມື້ນີ້',
+        'month' => 'ໃນ 30 ມື້',
+        'countries' => 'ປະເທດ',
+        'from' => 'ເຂົ້າຊົມຈາກ',
+        'others' => 'ປະເທດອື່ນໆ',
+        'note' => 'ຜູ້ເຂົ້າຊົມແຕ່ລະຄົນນັບມື້ລະເທື່ອ, ຢູ່ເຊີບເວີຂອງພວກເຮົາເອງ, ໂດຍບໍ່ໃຊ້ຄຸກກີ້.',
+        'countries_by' => 'ປະເທດ:',
+    ],
     // Seller payouts (App\Shop\SellerPayouts): My earnings, where we send the money, the payout email.
     'payouts' => [
         'mine' => 'ລາຍຮັບຂອງຂ້ອຍ',

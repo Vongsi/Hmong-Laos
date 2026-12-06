@@ -8,6 +8,7 @@ use App\Support\MarketPrices;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Facades\Blink;
@@ -128,6 +129,33 @@ class HomePageTest extends TestCase
         $this->assertStringContainsString(__('site.home.perk_sell'), $html);
     }
 
+    public function test_everyone_sees_how_many_visit_and_from_where_above_the_app(): void
+    {
+        // Today in Laos (10 December): 3 visitors; earlier this month, 8 more. Countries where known.
+        $rows = [];
+        foreach ([['2026-12-10', ['LA', 'LA', null]], ['2026-12-01', ['LA', 'LA', 'LA', 'LA', 'TH', 'TH', 'FR', null]]] as [$day, $countries]) {
+            foreach ($countries as $i => $country) {
+                $rows[] = ['day' => $day, 'visitor' => hash('sha256', "$day-$i"), 'site' => 'lo', 'source' => null, 'country' => $country];
+            }
+        }
+        // Older than 30 days: not counted.
+        $rows[] = ['day' => '2026-11-01', 'visitor' => hash('sha256', 'old'), 'site' => 'lo', 'source' => null, 'country' => 'US'];
+        DB::table('visit_visitors')->insert($rows);
+
+        $html = $this->home();
+
+        $this->assertMatchesRegularExpression('#<dt>today</dt><dd>3</dd>.*<dt>in 30 days</dt><dd>11</dd>.*<dt>countries</dt><dd>3</dd>#s', $html);
+        // Shares of the visits whose country is known, most first.
+        $this->assertMatchesRegularExpression('#<span>Laos</span>\s*<b>67%</b>.*<span>Thailand</span>\s*<b>22%</b>.*<span>France</span>\s*<b>11%</b>#s', $html);
+        $this->assertStringNotContainsString('United States', $html);
+        $this->assertStringContainsString('IP Geolocation by DB-IP', $html);
+        // Two parts of one card: the visitors first, then the app.
+        $this->assertMatchesRegularExpression('#class="panel home-card">\s*<section class="home-stats".*data-app-panel#s', $html);
+
+        // In Lao, the countries' Lao names.
+        $this->assertMatchesRegularExpression('#<span>ລາວ</span>\s*<b>67%</b>.*<span>ໄທ</span>#s', $this->home('/lo'));
+    }
+
     public function test_members_get_the_news_first_and_no_invitation_to_join(): void
     {
         $member = User::create(['name' => 'Member', 'email' => uniqid().'@example.com', 'password' => 'secret-pass']);
@@ -142,5 +170,8 @@ class HomePageTest extends TestCase
         $this->assertStringNotContainsString('home-next', $html);
         $this->assertStringNotContainsString('card home-post', $html);
         $this->assertStringNotContainsString('home-story', $html);
+        // Nobody has visited yet: the app card has no visitors part.
+        $this->assertStringNotContainsString('home-stats', $html);
+        $this->assertStringContainsString('data-app-panel', $html);
     }
 }

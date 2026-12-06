@@ -2,13 +2,14 @@
 
 namespace App\Widgets;
 
+use App\Support\IpCountry;
 use App\Support\Visits as Counts;
 use Statamic\Widgets\Widget;
 
 /**
  * Dashboard: visits to the site (App\Support\Visits), for everyone on the team: today, the last 7 and 30 days against
  * the periods before, a column a day for the last 30 days, and for the last 7 days the most viewed pages, where
- * visitors came from and their languages.
+ * visitors came from, their languages and their countries.
  */
 class Visits extends Widget
 {
@@ -39,6 +40,8 @@ class Visits extends Widget
             'pages' => $summary['pages'],
             'sources' => $summary['sources'],
             'languages' => $summary['languages'],
+            'countries' => $summary['countries'],
+            'country_list' => IpCountry::month(),
         ]);
     }
 

@@ -1412,7 +1412,6 @@ button.chat-head-text{cursor:pointer}
 .home-main{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
 .home-news{min-width:0}
 .home-side{display:flex;flex-direction:column;gap:24px;min-width:0}
-.home-side .app-panel{margin-top:0}
 .home-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .home-post-text{display:flex;flex-direction:column;gap:6px;min-width:0}
 .home-post .ph.cover{display:block;padding:0}
@@ -1431,6 +1430,23 @@ button.chat-head-text{cursor:pointer}
 .home-events .evt:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .home-events .date{padding:5px 2px}
 .home-events .date b{font-size:20px}
+/* The card under them: how many visit (partials/visit_stats), then getting the app (partials/app_panel), two parts of
+   one card with a line between. */
+.home-card{gap:0;padding:20px}
+.home-card .app-panel{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+.home-stats{display:flex;flex-direction:column;gap:12px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.home-stats h2,.home-stats p{margin:0}
+.home-stats a{color:inherit}
+.stats-figures{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0}
+.stats-figures div{display:flex;flex-direction:column-reverse;gap:2px;padding:8px 10px;border-radius:12px;background:var(--surface-2)}
+.stats-figures dt{font-size:12px;line-height:1.3;color:var(--ink-2)}
+.stats-figures dd{margin:0;font-size:22px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.home-card .stats-label{margin:2px 0 0;font-family:var(--hand);font-size:14px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2)}
+.stats-countries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stats-countries li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;font-size:14px}
+.stats-countries b{font-variant-numeric:tabular-nums}
+.stats-meter{grid-column:1/-1;height:10px;border:1.5px solid var(--sketch);border-radius:var(--wobble-pill);background:var(--surface-2);overflow:hidden}
+.stats-meter span{display:block;height:100%;background:var(--indigo)}
 
 /* 4. Inspire: three stories in a row, each small like the news above, the person's picture beside the text. */
 .home-stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -1480,7 +1496,7 @@ button.chat-head-text{cursor:pointer}
   /* One column; the app moves to the end of the page. */
   .home-main,.home-side{display:contents}
   .home-news,.home-events{margin-top:32px}
-  .home-side .app-panel{order:1;margin-top:32px}
+  .home-side .home-card{order:1;margin-top:32px}
   .home-posts{grid-template-columns:minmax(0,1fr)}
   .home-lead{grid-template-columns:minmax(0,1fr);gap:12px}
   .home-lead h3{font-size:21px}

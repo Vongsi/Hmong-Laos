@@ -64,5 +64,7 @@ svg[data-photo-icon]{width:20px!important;height:20px!important;max-width:none!i
 .dah-visits li .name a{text-decoration:underline}
 .dah-visits li .path{display:block;font-size:11px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dah-visits li .figure{font-variant-numeric:tabular-nums;text-align:right}
+.dah-visits .lists .note{margin:8px 0 0;font-size:12px}
+.dah-visits .note a{text-decoration:underline}
 .dah-visits .meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
 .dah-visits .meter span{display:block;height:100%;border-radius:4px;background:var(--bar)}

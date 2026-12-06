@@ -2,14 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Support\IpCountry;
 use App\Support\Visits;
 use App\Widgets\Visits as VisitsWidget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * Visit counts on our own server (App\Support\Visits, App\Http\Middleware\CountVisit) and the dashboard's Visits widget.
+ * Visit counts on our own server (App\Support\Visits, App\Http\Middleware\CountVisit), visitors' countries
+ * (App\Support\IpCountry) and the dashboard's Visits widget.
  */
 class VisitsTest extends TestCase
 {
@@ -20,12 +24,51 @@ class VisitsTest extends TestCase
     /** Facebook's own browser, opening a link from the app: a person. */
     const FACEBOOK_APP = 'Mozilla/5.0 (Linux; Android 13; Redmi Note 12) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.40.108;]';
 
+    /** DB-IP's free country lists, by month (…2026-12.mmdb.gz). */
+    const LIST_URL = 'https://download.db-ip.com/free/dbip-country-lite-';
+
     protected function setUp(): void
     {
         parent::setUp();
 
         // 23:30 in Laos on 5 December: still the 5th there.
         $this->travelTo('2026-12-05 16:30:00');
+        // The country list goes in a disk of its own for each test, and is never fetched from DB-IP for real.
+        IpCountry::forget();
+        Storage::fake('local');
+        Http::preventStrayRequests();
+    }
+
+    protected function tearDown(): void
+    {
+        IpCountry::forget();
+        parent::tearDown();
+    }
+
+    /**
+     * A tiny country list in DB-IP's format (a MaxMind DB): addresses 0.0.0.0 to 127.255.255.255 are in $low, the rest
+     * in $high. One node in the tree, where the address's first bit picks a side and each side points to its country.
+     */
+    private static function countryList(string $low, string $high, ?int $built = null): string
+    {
+        $str = fn (string $s) => chr(0x40 | strlen($s)).$s;
+        $map = fn (array $pairs) => chr(0xE0 | count($pairs)).implode('', array_map(fn ($key, $value) => $str($key).$value, array_keys($pairs), $pairs));
+        $uint16 = fn (int $n) => chr(0xA0 | 2).pack('n', $n);
+        $uint32 = fn (int $n) => chr(0xC0 | 4).pack('N', $n);
+        $uint64 = fn (int $n) => chr(4).chr(9 - 7).pack('N', $n);
+        $array = fn (array $items) => chr(count($items)).chr(11 - 7).implode('', $items);
+        $country = fn (string $code) => $map(['country' => $map(['iso_code' => $str($code)])]);
+
+        [$low, $high] = [$country($low), $country($high)];
+        $record = fn (int $offset) => substr(pack('N', 1 + 16 + $offset), 1);
+        $metadata = $map([
+            'binary_format_major_version' => $uint16(2), 'binary_format_minor_version' => $uint16(0),
+            'build_epoch' => $uint64($built ?? now()->getTimestamp()), 'database_type' => $str('DBIP-Country-Lite'),
+            'description' => $map(['en' => $str('Test list')]), 'ip_version' => $uint16(4),
+            'languages' => $array([$str('en')]), 'node_count' => $uint32(1), 'record_size' => $uint16(24),
+        ]);
+
+        return $record(0).$record(strlen($low)).str_repeat("\0", 16).$low.$high."\xAB\xCD\xEFMaxMind.com".$metadata;
     }
 
     private function open(string $path, array $headers = [], string $agent = self::PHONE, string $ip = '203.0.113.7')
@@ -90,6 +133,68 @@ class VisitsTest extends TestCase
         $this->assertNotSame($codes[0]->visitor, $codes[1]->visitor);
     }
 
+    public function test_each_visitor_gets_the_country_of_their_network_address_but_not_the_address(): void
+    {
+        Storage::disk('local')->put(IpCountry::FILE, self::countryList('LA', 'TH'));
+
+        $this->open('/lo/privacy', ip: '1.2.3.4')->assertOk();
+        $this->open('/lo/privacy', ip: '203.0.113.7')->assertOk();
+        // A local or private address (as on the local test site) has none.
+        $this->open('/lo/privacy', ip: '192.168.1.3')->assertOk();
+
+        $this->assertEqualsCanonicalizing(['LA', 'TH', null], DB::table('visit_visitors')->pluck('country')->all());
+        $this->assertStringNotContainsString('1.2.3.4', json_encode(DB::table('visit_visitors')->get()));
+        $this->assertSame('Laos', Visits::countryName('LA'));
+    }
+
+    public function test_without_the_country_list_visits_are_still_counted(): void
+    {
+        $this->open('/lo/privacy')->assertOk();
+
+        $this->assertSame([null], DB::table('visit_visitors')->pluck('country')->all());
+        $html = (new VisitsWidget)->html()->render();
+        $this->assertStringContainsString('Countries, last 7 days', $html);
+        $this->assertStringContainsString('Not known', $html);
+        $this->assertStringContainsString('php artisan visits:countries', $html);
+    }
+
+    public function test_the_country_list_is_downloaded_once_a_month(): void
+    {
+        Http::fake([self::LIST_URL.'2026-12.mmdb.gz' => Http::response(gzencode(self::countryList('LA', 'TH')))]);
+
+        $this->artisan('visits:countries')->expectsOutput('Downloaded the country list of 2026-12.')->assertSuccessful();
+        $this->assertSame('LA', IpCountry::of('1.2.3.4'));
+        $this->assertSame('TH', IpCountry::of('203.0.113.7'));
+        $this->assertFalse(Storage::disk('local')->exists(IpCountry::FILE.'.new'));
+
+        // This month's is here: no second download.
+        $this->artisan('visits:countries')->expectsOutput('The country list of 2026-12 is up to date.')->assertSuccessful();
+        Http::assertSentCount(1);
+    }
+
+    public function test_until_this_months_list_is_out_last_months_will_do(): void
+    {
+        Http::fake([
+            self::LIST_URL.'2026-12.mmdb.gz' => Http::response('Not found', 404),
+            self::LIST_URL.'2026-11.mmdb.gz' => Http::response(gzencode(self::countryList('LA', 'TH', strtotime('2026-11-01 07:00 UTC')))),
+        ]);
+
+        $this->artisan('visits:countries')->expectsOutput('Downloaded the country list of 2026-11.')->assertSuccessful();
+        // The next day: still no list for December, and November's stays.
+        $this->artisan('visits:countries')->expectsOutput('DB-IP has no list for 2026-12 yet; the one of 2026-11 stays.')->assertSuccessful();
+        $this->assertSame('TH', IpCountry::of('203.0.113.7'));
+    }
+
+    public function test_a_download_that_is_not_a_country_list_is_not_used(): void
+    {
+        Http::fake([self::LIST_URL.'2026-12.mmdb.gz' => Http::response(gzencode('<html>Please sign in</html>'))]);
+
+        $this->artisan('visits:countries')->assertFailed();
+
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        $this->assertNull(IpCountry::of('203.0.113.7'));
+    }
+
     public function test_invite_links_and_campaigns_name_their_source(): void
     {
         $this->open('/lo/privacy?ref=ABC123');
@@ -106,7 +211,7 @@ class VisitsTest extends TestCase
             $day = now()->setTimezone('Asia/Vientiane')->subDays($ago)->toDateString();
             foreach (range(1, $ago < 7 ? 3 : 1) as $n) {
                 $rows[] = ['day' => $day, 'visitor' => hash('sha256', "$day-$n"), 'site' => $n === 3 ? 'en' : 'lo',
-                    'source' => [1 => 'facebook.com', 2 => 'com.facebook.katana', 3 => null][$n]];
+                    'source' => [1 => 'facebook.com', 2 => 'com.facebook.katana', 3 => null][$n], 'country' => $n === 3 ? 'TH' : 'LA'];
             }
             DB::table('visit_pages')->insert(['day' => $day, 'path' => '/lo/privacy', 'views' => 5]);
         }
@@ -121,11 +226,16 @@ class VisitsTest extends TestCase
         $this->assertSame([['name' => 'Facebook', 'count' => 14, 'share' => 67], ['name' => 'Typed in, bookmarks and apps', 'count' => 7, 'share' => 33]], $summary['sources']);
         $this->assertSame([['name' => 'ລາວ', 'count' => 14, 'share' => 67], ['name' => 'English', 'count' => 7, 'share' => 33]], $summary['languages']);
         $this->assertSame([['path' => '/lo/privacy', 'title' => '/lo/privacy', 'views' => 35]], $summary['pages']);
+        $this->assertSame([['name' => 'Laos', 'count' => 14, 'share' => 67], ['name' => 'Thailand', 'count' => 7, 'share' => 33]], $summary['countries']);
 
         $html = (new VisitsWidget)->html()->render();
         $this->assertStringContainsString('▲ 200% more than the 7 days before', $html);
         $this->assertStringContainsString('Show as a table', $html);
         $this->assertStringContainsString('aria-label="Today: 3 visits, 5 page views"', $html);
+
+        // With the country list here, the widget credits it.
+        Storage::disk('local')->put(IpCountry::FILE, self::countryList('LA', 'TH'));
+        $this->assertStringContainsString('IP Geolocation by DB-IP</a>, 2026-12.', (new VisitsWidget)->html()->render());
     }
 
     public function test_the_widget_waits_for_the_first_visit(): void

@@ -1153,6 +1153,17 @@ return [
         'push_denied' => 'Notifications are blocked for this site. You can allow them in your browser settings.',
         'push_error' => 'Something went wrong. Please try again.',
     ],
+    // How many visit, for everyone, in the app card on the home page (partials/visit_stats, App\Tags\VisitStats).
+    'stats' => [
+        'title' => 'Visitors',
+        'today' => 'today',
+        'month' => 'in 30 days',
+        'countries' => 'countries',
+        'from' => 'Visiting from',
+        'others' => 'Other countries',
+        'note' => 'Each visitor counts once a day, on our own server, without cookies.',
+        'countries_by' => 'Countries:',
+    ],
     // Seller payouts (App\Shop\SellerPayouts): My earnings, where we send the money, the payout email.
     'payouts' => [
         'mine' => 'My earnings',
