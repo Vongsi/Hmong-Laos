@@ -1594,3 +1594,18 @@ button.chat-head-text{cursor:pointer}
 .album h3{display:flex;align-items:baseline;gap:8px}
 .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
 .album-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--surface-2)}
+
+/* The loading bar (layout.antlers.html, site.js): a thin line across the top while a page opens, as the browser's own
+   isn't there in the installed app and is easy to miss on a phone. Tapping a link or sending a form (.is-leaving): it
+   creeps across while the next page loads; that page carries on from there (.from-nav) and finishes once it has
+   loaded. A page opened afresh (.is-loading) shows it only if it takes more than half a second. With less motion
+   asked for (animations are off, above), a still line while the next page loads. */
+.page-progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;z-index:200;width:100%;height:3px;background:var(--red);box-shadow:0 0 6px var(--red);border-radius:0 2px 2px 0;transform:scaleX(0);transform-origin:0 50%;opacity:0;pointer-events:none}
+.is-loading .page-progress{animation:page-progress 8s cubic-bezier(.1,.6,.2,1) .5s forwards}
+.is-loading.from-nav .page-progress{animation:page-progress-on 5s cubic-bezier(.1,.6,.2,1) forwards}
+html.is-leaving .page-progress{animation:page-progress 12s cubic-bezier(.1,.6,.2,1) forwards}
+@keyframes page-progress{from{opacity:1;transform:scaleX(.08)}to{opacity:1;transform:scaleX(.9)}}
+@keyframes page-progress-on{from{opacity:1;transform:scaleX(.7)}to{opacity:1;transform:scaleX(.95)}}
+@media (prefers-reduced-motion:reduce){.from-nav .page-progress,html.is-leaving .page-progress{opacity:1;transform:scaleX(1)}}
+/* A button waiting for the server (Livewire marks it, and a form being sent, with data-loading): dimmed and busy. */
+:is(button,.btn)[data-loading],form[data-loading] :is(button,.btn)[type=submit]{opacity:.65;cursor:progress}

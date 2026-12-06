@@ -629,3 +629,79 @@ document.addEventListener('click', function (e) {
   poster.replaceWith(frame);
   frame.focus();
 });
+
+// The loading bar (.page-progress, site.css): the page turns it on while it loads (layout.antlers.html, is-loading)
+// and it finishes here once everything has loaded. Tapping a link or sending a form that opens another page in this
+// tab starts it again (is-leaving) and tells the next page to carry on from there (hl-nav). Not for links opening
+// elsewhere, other apps (mailto:, tel:…), places on the same page, files (a calendar file stays on this page), or
+// anything a script took over (Livewire's buttons, the share menu…). A download leaves the page where it is, so the
+// bar gives up after 15 seconds.
+(function () {
+  var html = document.documentElement, bar = document.querySelector('.page-progress'), giveUp = null;
+  if (!bar) return;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clear() { bar.style.transition = bar.style.transform = bar.style.opacity = ''; }
+
+  // From where it is to the end, then fades; if it never showed (a quick page), nothing to see.
+  function finish() {
+    var now = getComputedStyle(bar);
+    var shown = parseFloat(now.opacity) > 0;
+    bar.style.transform = now.transform === 'none' ? 'scaleX(0)' : now.transform;
+    bar.style.opacity = now.opacity;
+    html.classList.remove('is-loading', 'from-nav', 'is-leaving');
+    if (!shown || still) { clear(); return; }
+    void bar.offsetWidth;
+    bar.style.transition = 'transform .2s ease-out, opacity .3s ease .2s';
+    bar.style.transform = 'scaleX(1)';
+    bar.style.opacity = '0';
+    setTimeout(clear, 600);
+  }
+
+  function leave() {
+    clear();
+    html.classList.remove('is-loading', 'from-nav');
+    html.classList.add('is-leaving');
+    try { sessionStorage.setItem('hl-nav', String(Date.now())); } catch (e) {}
+    clearTimeout(giveUp);
+    giveUp = setTimeout(stay, 15000);
+  }
+
+  function stay() {
+    clearTimeout(giveUp);
+    try { sessionStorage.removeItem('hl-nav'); } catch (e) {}
+    if (html.classList.contains('is-leaving')) finish();
+  }
+
+  if (document.readyState === 'complete') finish();
+  else window.addEventListener('load', finish);
+  // A photo that's slow to come doesn't keep it going: the page is there.
+  setTimeout(function () { if (html.classList.contains('is-loading')) finish(); }, 10000);
+
+  // Back or forward to a page the browser kept: it's there already.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { html.classList.remove('is-loading', 'from-nav'); stay(); clear(); } });
+
+  function opensPage(a) {
+    if (a.hasAttribute('download') || a.hasAttribute('data-no-progress')) return false;
+    var target = a.getAttribute('target');
+    if (target && target !== '_self') return false;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (e) { return false; }
+    if (!/^https?:$/.test(url.protocol)) return false;
+    if (url.hash && url.pathname === location.pathname && url.search === location.search) return false;
+    return !/\.(ics|pdf|zip|csv|txt|jpe?g|png|gif|webp|svg|mp3|m4a|mp4|webm)$/i.test(url.pathname);
+  }
+
+  // Checked once every script has had its say about the click or the form (a script that handles it cancels it).
+  document.addEventListener('click', function (e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !opensPage(a)) return;
+    setTimeout(function () { if (!e.defaultPrevented) leave(); }, 0);
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target, target = form.getAttribute('target');
+    if (target && target !== '_self') return;
+    setTimeout(function () { if (!e.defaultPrevented) leave(); }, 0);
+  });
+})();

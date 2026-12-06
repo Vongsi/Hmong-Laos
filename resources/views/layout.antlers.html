@@ -39,15 +39,19 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     {{ if logged_in && config:webpush.vapid.public_key }}<meta name="vapid-key" content="{{ config:webpush.vapid.public_key }}">{{ /if }}
     <script>try{var t=localStorage.getItem('hl-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+    {{# The loading bar (.page-progress; site.js): on while the page loads, carrying on from the last page when this one
+        was opened from it (a link or a form, in the last 15 seconds). #}}
+    <script>(function(h){h.classList.add('is-loading');try{var n=+sessionStorage.getItem('hl-nav');if(n&&Date.now()-n<15000)h.classList.add('from-nav');sessionStorage.removeItem('hl-nav')}catch(e){}})(document.documentElement)</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;600;700&family=Patrick+Hand&display=swap">
-    <link rel="stylesheet" href="/css/site.css?v=102">
+    <link rel="stylesheet" href="/css/site.css?v=103">
     {{# Background photo from Globals → Appearance (a planned season's, or the default) #}}
     {{ page_background }}<style>:root{--page-bg:url("{{ bg:large }}");--page-veil:{{ bg:veil }}%}@media (max-width:640px){:root{--page-bg:url("{{ bg:small }}")}}</style>{{ /page_background }}
     {{ livewire:styles }}
 </head>
 <body>
+<div class="page-progress" aria-hidden="true"></div>
 <header class="site-head">
     <div class="head-in">
         <a class="brand" href="{{ base }}">
@@ -189,7 +193,7 @@
         <a href="{{ base }}join" {{ if uri | starts_with('/join') }}aria-current="page"{{ /if }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>{{ trans key="site.nav.join" }}</span></a>
     {{ /if }}
 </nav>
-<script src="/js/site.js?v=20"></script>
+<script src="/js/site.js?v=21"></script>
 <script src="/js/app.js?v=3"></script>
 {{ livewire:scripts }}
 {{ if logged_in }}

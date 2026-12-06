@@ -81,7 +81,9 @@ class HomePageTest extends TestCase
     {
         foreach (['/' => 'hmn', '/lo' => 'lo', '/en' => 'en'] as $url => $lang) {
             Blink::flush();
-            $this->get($url)->assertOk()->assertSee('<html lang="'.$lang, false)->assertSee(__('site.brand'));
+            $this->get($url)->assertOk()->assertSee('<html lang="'.$lang, false)->assertSee(__('site.brand'))
+                // The loading bar (site.js), on from the start.
+                ->assertSee('<div class="page-progress" aria-hidden="true"></div>', false)->assertSee("h.classList.add('is-loading')", false);
         }
     }
 
