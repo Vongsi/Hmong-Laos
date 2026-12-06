@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Statamic\Facades\Blink;
+use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\GlobalSet;
+use Statamic\Facades\Site;
 use Tests\TestCase;
 
 /**
@@ -210,6 +212,52 @@ class MemberTranslationsTest extends TestCase
         // Opened again: the translated row is filled in, the other still empty.
         $rows = $share->call('translate', $story->id(), 'en')->get('qa');
         $this->assertSame(['How did you start?', ''], [$rows[0]['question'], $rows[1]['question']]);
+    }
+
+    public function test_without_a_translation_a_post_is_on_every_language_page_in_its_own_language(): void
+    {
+        // Written on the Lao site, in Lao, and not translated.
+        Site::setCurrent('lo');
+        Livewire::test(MemberPosts::class)->call('create', 'post')
+            ->set('title', 'ບຸນປີໃໝ່ຂອງບ້ານເຮົາ')->set('body', '<p>ທຸກຄົນມາຮ່ວມງານ.</p>')->call('save')->assertHasNoErrors();
+        $post = $this->original('posts');
+        $this->assertSame('lo', $post->locale());
+        // Pages are then in the language of their address again.
+        Site::setCurrent(null);
+
+        // The team publishes it: the Hmong and English pages and feeds show it in Lao, saying it isn't translated.
+        self::fresh($post->id())->published(true)->save();
+        Blink::flush();
+        $this->get(self::fresh($post->in('en')->id())->url())->assertOk()
+            ->assertSee('ບຸນປີໃໝ່ຂອງບ້ານເຮົາ')->assertSee('ທຸກຄົນມາຮ່ວມງານ.')
+            ->assertSee('Not translated into English yet, so it is shown in Lao.');
+        $this->get(self::fresh($post->in('hm')->id())->url())->assertOk()
+            ->assertSee('ບຸນປີໃໝ່ຂອງບ້ານເຮົາ')->assertSee('ທຸກຄົນມາຮ່ວມງານ.')->assertSee('translation-note');
+        $this->makeFeedPage();
+        $this->get('/en/feed')->assertOk()->assertSee('ບຸນປີໃໝ່ຂອງບ້ານເຮົາ');
+        $this->get('/feed')->assertOk()->assertSee('ບຸນປີໃໝ່ຂອງບ້ານເຮົາ');
+        // On the Lao page it is the original, with no note.
+        $this->get(self::fresh($post->id())->url())->assertOk()->assertSee('ບຸນປີໃໝ່ຂອງບ້ານເຮົາ')->assertDontSee('translation-note');
+    }
+
+    /** The Feed page (a page with the posts/index template, after the home page), in every language. */
+    private function makeFeedPage(): void
+    {
+        $pages = Collection::findByHandle('pages')->structure();
+        $trees = [];
+        foreach (['home' => 'home', 'feed' => 'posts/index'] as $slug => $template) {
+            $page = Entry::make()->collection('pages')->locale('hm')->slug($slug)->data(['title' => ucfirst($slug), 'template' => $template]);
+            $page->save();
+            Blink::flush();
+            foreach (['hm', 'lo', 'en'] as $site) {
+                $copy = $site === 'hm' ? $page : ($page->in($site) ?? tap($page->makeLocalization($site))->save());
+                $trees[$site][] = ['entry' => $copy->id()];
+            }
+        }
+        foreach ($trees as $site => $tree) {
+            $pages->in($site)->tree($tree)->save();
+        }
+        Blink::flush();
     }
 
     public function test_only_their_own_drafts_into_another_language(): void
