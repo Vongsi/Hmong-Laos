@@ -5,6 +5,8 @@
   --bg:#F5F6FA; --surface:#FFFFFF; --surface-2:#ECEEF5;
   --ink:#171A2E; --ink-2:#4C5170; --line:#DCDFEA;
   --on-accent:#FFFFFF; --chip:#E9EBF6;
+  /* The dark card on the home page (.hero-card), with white text, and its small heading. */
+  --hero:var(--indigo); --hero-eyebrow:#F4B9CB;
   /* Hover (see "hover and press" at the end): card shadows at rest and lifted (with a soft indigo glow in dark mode,
      where a dark shadow barely shows), a button's shadow, and the shade laid over a solid button (darker here; lighter
      in dark mode, where button text is dark). */
@@ -23,7 +25,7 @@
     --bg:#10132A; --surface:#181C38; --surface-2:#20254A;
     --ink:#ECEEF8; --ink-2:#A7ACC9; --line:#2E3460; --chip:#262C58;
     --indigo:#9AA6F0; --indigo-2:#B8C1FF; --red:#EE6A80; --pink:#F08BB0; --green:#5CC596; --gold:#E9BD63;
-    --on-accent:#10132A;
+    --on-accent:#10132A; --hero:#262E6B;
     --shadow-rest:0 1px 2px rgba(0,0,0,.3);
     --shadow-lift:0 20px 40px -12px rgba(0,0,0,.8),0 0 28px -6px rgba(154,166,240,.35);
     --shadow-btn:0 6px 18px -6px rgba(0,0,0,.7);
@@ -36,7 +38,7 @@
   --bg:#10132A; --surface:#181C38; --surface-2:#20254A;
   --ink:#ECEEF8; --ink-2:#A7ACC9; --line:#2E3460; --chip:#262C58;
   --indigo:#9AA6F0; --indigo-2:#B8C1FF; --red:#EE6A80; --pink:#F08BB0; --green:#5CC596; --gold:#E9BD63;
-  --on-accent:#10132A;
+  --on-accent:#10132A; --hero:#262E6B;
   --shadow-rest:0 1px 2px rgba(0,0,0,.3);
   --shadow-lift:0 20px 40px -12px rgba(0,0,0,.8),0 0 28px -6px rgba(154,166,240,.35);
   --shadow-btn:0 6px 18px -6px rgba(0,0,0,.7);
@@ -139,10 +141,8 @@ p{margin:0}
 .hero-copy{display:flex;flex-direction:column;gap:14px}
 .hero-copy p{font-size:17px;max-width:52ch;color:var(--ink-2)}
 .hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
-.hero-card{background:var(--indigo);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
-:root[data-theme="dark"] .hero-card{background:#262E6B}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero-card{background:#262E6B}}
-.hero-card .eyebrow{color:#F4B9CB}
+.hero-card{background:var(--hero);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.hero-card .eyebrow{color:var(--hero-eyebrow)}
 .hero-card h3{font-size:24px;color:#fff}
 .countdown{display:flex;gap:10px;font-variant-numeric:tabular-nums}
 .countdown div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;text-align:center;min-width:58px}

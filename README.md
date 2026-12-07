@@ -160,9 +160,16 @@ They are used in Antlers templates with `{{ livewire:comments :entry-id="id" }}`
 
 **Globals → Site settings** holds the slogan, the home page headline and paragraph, and the Inspire page intro, one set per language (choose the language at the top of the page). The pages read them from there and nowhere else; an empty one is simply left out. The slogan shows under the logo and in the home page's link previews; the headline is also the description in Google and link previews. The Hmong header has room for a slogan of about 38 letters (less with a long member name or the cart showing): a longer one is hidden on computers rather than breaking the header. Only administrators can open this page.
 
-## Background photo and seasons
+## Colours, background photo and seasons
 
-**Globals → Appearance** sets the photo behind every page: a default one, how visible it is (Subtle / Medium / Strong; all three keep text at WCAG AA contrast), and seasonal photos with a first and last day (Laos dates) that replace the default while they run, so a New Year background can be prepared weeks ahead. `app/Appearance/Background.php` picks the photo; the layout serves a 1920×1200 version to wide screens and an 800×1400 portrait crop to phones, both around the photo's focal point. Replacing a photo changes its URL, so phones with the offline cache get the new one.
+**Globals → Appearance** sets the site's look for seasons and occasions:
+- **Colours:** the usual navy and red, or a set for Hmong New Year, Lao New Year (Pi Mai), Chinese New Year, Christmas or Boun Ok Phansa. A set changes the main colours everywhere (the logo, the paj ntaub band, buttons, links, small headings, the tinted boxes) in light and dark mode. Choosing one here changes the site at once, until it is changed back.
+- **Page background:** the photo behind every page and how visible it is (Subtle / Medium / Strong; all three keep text at WCAG AA contrast).
+- **Seasons:** planned ahead, each with a first and last day (Laos dates), and its own colours, photo or both. While it runs they replace the ones above, so New Year can be prepared weeks ahead. If two seasons overlap, the higher one in the list wins.
+
+The dashboard's **Site colours** box (for whoever can edit Appearance) shows the colours now and the next season's, and every set with **Preview**, which opens the site in that set for the person signed in only (any page with `?colours=christmas` and the like). Code: `app/Appearance/Colours.php` (the sets and which one runs), `app/Tags/SeasonColours.php` (a small `<style>` after `site.css`, and the phone's bar colour), `app/Widgets/SiteColours.php`. Every set is tested for readable text (WCAG AA, 4.5:1) in light and dark mode, also over the strongest background photo (`tests/Feature/SeasonColoursTest.php`). To add a set, add it to `Colours::SETS` and to both colour lists in `resources/blueprints/globals/appearance.yaml`; the tests check they match.
+
+`app/Appearance/Background.php` picks the photo; the layout serves a 1920×1200 version to wide screens and an 800×1400 portrait crop to phones, both around the photo's focal point. Replacing a photo changes its URL, so phones with the offline cache get the new one.
 
 ## Home page
 

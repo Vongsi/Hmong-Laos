@@ -1,10 +1,24 @@
 title: Appearance
 fields:
+- handle: colours
+  field:
+    type: select
+    display: Colours
+    instructions: 'The site''s colours whenever no season below has its own. Every set keeps text easy to read, in light and dark mode. To see one before choosing it, use "Preview" in the "Site colours" box on the dashboard.'
+    options:
+      usual: 'Usual: Daim Av Hlub navy and red'
+      hmong_new_year: 'Hmong New Year: plum and pink'
+      lao_new_year: 'Lao New Year (Pi Mai): water blue and gold'
+      chinese_new_year: 'Chinese New Year: lucky red and gold'
+      christmas: 'Christmas: pine green and berry red'
+      ok_phansa: 'Boun Ok Phansa: lantern gold and saffron'
+    default: usual
+    localizable: false
 - handle: background_image
   field:
     type: assets
     display: Page background
-    instructions: Shown behind every page when no season below is running. Use a wide photo, at least 1920 pixels across, and set its focal point (click the photo, then "Set focal point") so phones show the important part. Leave empty for a plain background.
+    instructions: Shown behind every page when no season below has its own photo. Use a wide photo, at least 1920 pixels across, and set its focal point (click the photo, then "Set focal point") so phones show the important part. Leave empty for a plain background.
     container: assets
     folder: backgrounds
     max_files: 1
@@ -23,8 +37,8 @@ fields:
 - handle: seasonal_backgrounds
   field:
     type: grid
-    display: Seasonal backgrounds
-    instructions: Plan these ahead. From the first day to the last day (Laos time, both days included) the season's photo is shown instead of the page background above. If two seasons overlap, the higher one in the list wins.
+    display: Seasons
+    instructions: Plan these ahead, for example Hmong New Year, Christmas, Lao New Year or Chinese New Year. From the first day to the last day (Laos time, both days included) the season's colours and photo are used instead of the ones above. A season can have colours, a photo or both. If two seasons overlap, the higher one in the list wins.
     mode: stacked
     add_row: Add a season
     localizable: false
@@ -33,16 +47,27 @@ fields:
       field:
         type: text
         display: Season
-        instructions: For example "Hmong New Year" or "Rainy season". Only for the team.
+        instructions: For example "Hmong New Year 2026" or "Rainy season". Only for the team.
+    - handle: colours
+      field:
+        type: select
+        display: Colours
+        instructions: Leave empty to keep the colours chosen above.
+        clearable: true
+        options:
+          hmong_new_year: 'Hmong New Year: plum and pink'
+          lao_new_year: 'Lao New Year (Pi Mai): water blue and gold'
+          chinese_new_year: 'Chinese New Year: lucky red and gold'
+          christmas: 'Christmas: pine green and berry red'
+          ok_phansa: 'Boun Ok Phansa: lantern gold and saffron'
     - handle: image
       field:
         type: assets
         display: Photo
+        instructions: Leave empty to keep the page background above.
         container: assets
         folder: backgrounds
         max_files: 1
-        validate:
-        - required
     - handle: from
       field:
         type: date
