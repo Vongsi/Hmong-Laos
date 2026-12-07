@@ -63,6 +63,9 @@ return [
         ['type' => 'whatsapp_sender', 'width' => 100, 'can' => ['edit orders entries']],
         // Visits to the site, counted on our own server without cookies (app/Widgets/Visits.php): everyone on the team.
         ['type' => 'visits', 'width' => 100],
+        // The site's colours for seasons and occasions, with previews (app/Widgets/SiteColours.php): whoever can change
+        // them in Globals → Appearance.
+        ['type' => 'site_colours', 'width' => 100, 'can' => ['edit appearance globals']],
     ],
 
     /*

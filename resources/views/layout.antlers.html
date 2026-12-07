@@ -29,7 +29,6 @@
     <meta name="twitter:card" content="summary_large_image">
     {{# Installable app (PWA) #}}
     <link rel="manifest" href="/manifest/{{ site:handle }}.webmanifest">
-    <meta name="theme-color" content="#1E2656">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ trans key='site.brand' }}">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,7 +44,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;600;700&family=Patrick+Hand&display=swap">
-    <link rel="stylesheet" href="/css/site.css?v=103">
+    <link rel="stylesheet" href="/css/site.css?v=104">
+    {{# Colours from Globals → Appearance: a running season's set, or the one chosen; nothing extra for the usual colours
+        (App\Appearance\Colours). The browser's bar on phones takes the set's main colour. #}}
+    {{ season_colours }}<meta name="theme-color" content="{{ colours_bar }}">{{ if colours_css }}<style>{{ colours_css }}</style>{{ /if }}{{ /season_colours }}
     {{# Background photo from Globals → Appearance (a planned season's, or the default) #}}
     {{ page_background }}<style>:root{--page-bg:url("{{ bg:large }}");--page-veil:{{ bg:veil }}%}@media (max-width:640px){:root{--page-bg:url("{{ bg:small }}")}}</style>{{ /page_background }}
     {{ livewire:styles }}
